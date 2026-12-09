@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Maya PIPAS — Biodiesel dari Minyak Jelantah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F8FAFC;
+  --ink:#0F172A;
+  --ink-soft:#334155;
+  --muted:#64748B;
+  --line:#E2E8F0;
+  --card:#FFFFFF;
+  --accent:#2563EB;
+  --accent-soft:#DBEAFE;
+  --accent-dark:#1D4ED8;
+  --ok:#16A34A;
+  --ok-soft:#DCFCE7;
+  --warn:#D97706;
+  --warn-soft:#FEF3C7;
+  --danger:#DC2626;
+  --danger-soft:#FEE2E2;
+  --r:16px;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 12px 32px -16px rgba(15,23,42,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button:disabled{cursor:not-allowed;opacity:.45}
+input{font:inherit}
+svg{display:block}
+.ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* HEADER */
+.topbar{
+  height:66px;flex:none;background:var(--ink);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;gap:16px;position:sticky;top:0;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;background:var(--accent);
+  display:grid;place-items:center;flex:none;
+}
+.brand-mark svg{width:21px;height:21px;stroke:#fff}
+.brand-text{min-width:0}
+.brand-text strong{display:block;font-size:14px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{display:block;font-size:11px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-right{display:flex;align-items:center;gap:8px;flex:none}
+.pill{
+  display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+  font-size:12px;font-weight:600;color:#E2E8F0;white-space:nowrap;
+}
+.pill small{font-weight:500;color:#94A3B8}
+.pill.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill.accent small{color:#DBEAFE}
+.pill.warn{background:rgba(217,119,6,.18);border-color:rgba(217,119,6,.35);color:#FCD34D}
+.dot-live{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.15)}
+
+/* STEPPER */
+.stepper{
+  display:flex;flex:none;align-items:center;gap:0;padding:11px 22px;
+  background:var(--card);border-bottom:1px solid var(--line);
+  overflow-x:auto;scrollbar-width:none;
+}
+.stepper::-webkit-scrollbar{display:none}
+.step{display:flex;align-items:center;gap:8px;flex:none;color:var(--muted);font-size:12px;font-weight:600}
+.step-num{
+  width:23px;height:23px;border-radius:50%;display:grid;place-items:center;
+  background:#F1F5F9;color:var(--muted);font-size:11px;font-weight:700;border:1px solid var(--line);
+}
+.step.active{color:var(--ink)}
+.step.active .step-num{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 4px var(--accent-soft)}
+.step.done{color:var(--ink-soft)}
+.step.done .step-num{background:var(--ok-soft);border-color:#BBF7D0;color:var(--ok)}
+.step.skipped{opacity:.45}
+.step.skipped em{font-style:normal;font-size:10px}
+.step-line{width:26px;height:1px;background:var(--line);margin:0 9px;flex:none}
+
+/* WORKSPACE */
+.workspace{
+  display:grid;grid-template-columns:272px minmax(0,1fr) 338px;grid-template-rows:minmax(0,1fr);
+  gap:14px;padding:14px 18px 18px;max-width:1720px;width:100%;margin:0 auto;
+  flex:1;min-height:0;
+}
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:0;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:13px 15px;border-bottom:1px solid var(--line);flex:none;
+}
+.panel-head h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.panel-body{padding:12px;overflow-y:auto;min-height:0;flex:1}
+.panel-body::-webkit-scrollbar{width:5px}
+.panel-body::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:9px}
+
+/* RACK */
+.rack-tabs{display:flex;gap:4px;background:#F1F5F9;padding:3px;border-radius:10px;margin-bottom:10px}
+.rack-tabs button{
+  flex:1;height:30px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);
+}
+.rack-tabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.08)}
+.rack-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rack-item{
+  text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;
+  padding:9px 8px;display:flex;flex-direction:column;gap:6px;min-height:82px;
+  transition:transform .15s,border-color .15s,box-shadow .15s;
+}
+.rack-item:hover{transform:translateY(-1px);border-color:#BFDBFE;box-shadow:0 6px 14px -8px rgba(37,99,235,.35)}
+.rack-item:active{transform:scale(.98)}
+.rack-item .ico{width:22px;height:22px;color:var(--accent)}
+.rack-item b{font-size:11px;line-height:1.25;font-weight:700;color:var(--ink)}
+.rack-item span{font-size:9.5px;color:var(--muted);line-height:1.25}
+.rack-item.reagent{border-left:3px solid var(--accent)}
+.rack-item.dragging{opacity:.35}
+.rack-hint{
+  margin-top:10px;padding:9px 10px;border-radius:10px;background:var(--accent-soft);
+  color:#1E40AF;font-size:10.5px;line-height:1.45;font-weight:600;
+}
+
+/* BENCH */
+.bench{display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;padding-right:2px}
+.bench>*{flex:none}
+.bench::-webkit-scrollbar{width:5px}
+.bench::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:9px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-pad{padding:16px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-title h3{font-size:14px;font-weight:800;letter-spacing:-.01em}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;
+  font-size:10px;font-weight:800;letter-spacing:.02em;
+}
+.badge.ok{background:var(--ok-soft);color:#15803D}
+.badge.warn{background:var(--warn-soft);color:#B45309}
+.badge.info{background:var(--accent-soft);color:#1D4ED8}
+
+/* SAFETY */
+.apd-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.apd-tile{
+  display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;
+  padding:10px 11px;background:#fff;text-align:left;transition:all .15s;
+}
+.apd-tile:hover{border-color:#BFDBFE}
+.apd-tile .ico{width:19px;height:19px;color:var(--muted)}
+.apd-tile span{flex:1;font-size:11.5px;font-weight:700;color:var(--ink-soft)}
+.apd-tile b{font-size:10px;color:#CBD5E1}
+.apd-tile.on{background:var(--accent-soft);border-color:#93C5FD}
+.apd-tile.on .ico{color:var(--accent)}
+.apd-tile.on b{color:var(--accent)}
+.hood-tile{
+  width:100%;margin-top:8px;display:flex;align-items:center;gap:10px;
+  border:1px dashed #CBD5E1;border-radius:12px;padding:11px 12px;background:#F8FAFC;text-align:left;
+}
+.hood-tile .ico{color:var(--muted)}
+.hood-tile span{flex:1;font-size:11.5px;font-weight:700;color:var(--ink-soft)}
+.hood-tile.on{background:var(--ok-soft);border-color:#86EFAC;border-style:solid}
+.hood-tile.on .ico{color:var(--ok)}
+.hood-tile.on span{color:#15803D}
+
+.sample-list{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.sample-item{
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;text-align:left;
+  transition:all .15s;
+}
+.sample-item:hover{border-color:#BFDBFE}
+.sample-item.selected{border-color:var(--accent);background:#EFF6FF;box-shadow:0 0 0 3px var(--accent-soft)}
+.sample-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sample-top strong{font-size:12px;font-weight:800}
+.sample-top .ffa{font-size:11px;font-weight:800;color:var(--accent);white-space:nowrap}
+.sample-item p{font-size:10.5px;line-height:1.45;color:var(--muted);margin-top:4px}
+.ffa-bar{height:4px;border-radius:99px;background:#E2E8F0;margin-top:7px;overflow:hidden}
+.ffa-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F59E0B,#DC2626)}
+
+/* REACTOR */
+.reactor-card{
+  background:radial-gradient(120% 120% at 50% 0%,#1E293B 0%,#0F172A 55%,#0B1222 100%);
+  border-radius:var(--r);padding:14px 14px 10px;position:relative;overflow:hidden;
+  border:1px solid #1E293B;box-shadow:0 24px 60px -30px rgba(15,23,42,.8);
+}
+.reactor-card.drag-over{outline:2px dashed #60A5FA;outline-offset:-7px;background:#111C33}
+.reactor-topline{display:flex;align-items:center;gap:8px;color:#94A3B8;font-size:10px;font-weight:800;letter-spacing:.12em}
+.reactor-topline .spacer{flex:1}
+.temp-pill{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;
+  background:rgba(37,99,235,.18);border:1px solid rgba(96,165,250,.28);
+  color:#BFDBFE;font-size:11px;font-weight:800;letter-spacing:0;
+}
+.reactor-svg{width:100%;height:auto;max-height:420px;margin:2px auto 0}
+.reactor-meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:4px 0 2px}
+.meta-chip{
+  font-size:10px;font-weight:700;color:#CBD5E1;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:4px 9px;
+}
+.meta-chip b{color:#fff}
+
+/* SVG animations */
+.reactor-svg .bubbles{opacity:0;transition:opacity .3s}
+.reactor-svg.stirring .bubbles{opacity:1}
+.reactor-svg.stirring .bubbles circle{animation:bubbleUp 1s linear infinite}
+.reactor-svg.stirring .bubbles circle:nth-child(2){animation-delay:.2s}
+.reactor-svg.stirring .bubbles circle:nth-child(3){animation-delay:.4s}
+.reactor-svg.stirring .bubbles circle:nth-child(4){animation-delay:.15s}
+.reactor-svg.stirring .bubbles circle:nth-child(5){animation-delay:.55s}
+@keyframes bubbleUp{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-38px);opacity:0}}
+.reactor-svg .steam{opacity:0;transition:opacity .4s}
+.reactor-svg.heating .steam{opacity:1}
+.reactor-svg.heating .steam path{animation:steamUp 2s ease-in-out infinite}
+.reactor-svg.heating .steam path:nth-child(2){animation-delay:.5s}
+.reactor-svg.heating .steam path:nth-child(3){animation-delay:1s}
+@keyframes steamUp{0%{transform:translateY(0);opacity:.55}50%{opacity:.9}100%{transform:translateY(-18px);opacity:0}}
+.reactor-svg.stirring .stir-bar{animation:stir .3s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes stir{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.2)}}
+/* Pompa air & sirkulasi kondensor */
+.reactor-svg .flow{opacity:0}
+.reactor-svg.pumping .flow{opacity:1;animation:flowDash .55s linear infinite}
+@keyframes flowDash{to{stroke-dashoffset:-34}}
+.reactor-svg .cond-water{opacity:0;transition:opacity .35s}
+.reactor-svg.pumping .cond-water{opacity:1}
+.reactor-svg #plateGlow{opacity:0;transition:opacity .35s}
+.reactor-svg.heating #plateGlow{opacity:1}
+.reactor-svg #heatLamp{fill:#7F1D1D;opacity:.5}
+.reactor-svg.heating #heatLamp{fill:#F87171;opacity:1;animation:lampBlink 1s ease-in-out infinite}
+@keyframes lampBlink{0%,100%{opacity:1}50%{opacity:.45}}
+.reactor-svg #pumpLamp{fill:#64748B;opacity:.35}
+.reactor-svg.pumping #pumpLamp{fill:#4ADE80;opacity:1}
+.reactor-svg .pump-vibe{transform-box:fill-box;transform-origin:center}
+.reactor-svg.pumping .pump-vibe{animation:pumpVibe .12s linear infinite}
+@keyframes pumpVibe{0%,100%{transform:translate(0,0)}50%{transform:translate(.7px,-.5px)}}
+.reactor-svg #pourSplash{transform-box:fill-box;transform-origin:center}
+.reactor-svg.pumping #pourSplash{animation:ripple 1.1s ease-in-out infinite}
+@keyframes ripple{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.7);opacity:.25}}
+.reactor-svg.stirring .knob-stir-mark{animation:knobSpin 1.4s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes knobSpin{to{transform:rotate(360deg)}}
+.temp-pill.pump-on{background:rgba(56,189,248,.18);border-color:rgba(125,211,252,.42);color:#E0F2FE}
+
+/* CONSOLE */
+.console{padding:14px}
+.console-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.console-head h3{font-size:13px;font-weight:800}
+.mini-label{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.temp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.chip-row{display:flex;gap:5px}
+.chip{
+  height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--line);
+  font-size:11px;font-weight:800;color:var(--ink-soft);background:#fff;
+}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-row{display:flex;gap:7px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:38px;padding:0 15px;border-radius:10px;font-size:12px;font-weight:800;
+  transition:transform .12s,background .12s,border-color .12s;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-dark{background:var(--ink);color:#fff;width:100%;margin-top:8px}
+.btn-dark:hover{background:#1E293B}
+.btn-ghost{background:#F1F5F9;border:1px solid var(--line);color:var(--ink-soft)}
+.btn-ghost:hover{background:#E2E8F0}
+.btn-ghost.active{background:var(--accent-soft);border-color:#93C5FD;color:#1D4ED8}
+.btn-block{width:100%;margin-top:8px}
+.btn-lg{height:44px;font-size:13px;border-radius:12px}
+.hint{font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:9px}
+
+.progress-wrap{margin-top:11px}
+.progress-head{display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--ink-soft);margin-bottom:5px}
+.progress-track{height:8px;border-radius:99px;background:#E2E8F0;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2563EB,#60A5FA);transition:width .18s linear}
+.busy-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px;text-align:center}
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid #DBEAFE;border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.busy-box p{font-size:11px;font-weight:700;color:var(--muted)}
+
+/* GUIDE */
+.guide-kicker{font-size:9.5px;font-weight:800;letter-spacing:.13em;color:var(--accent);margin-bottom:4px}
+.guide-body h2{font-size:17px;line-height:1.2;letter-spacing:-.02em;margin-bottom:7px}
+.guide-body > p{font-size:11.5px;line-height:1.6;color:var(--ink-soft)}
+.sci-box{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:11px}
+.sci-box strong{display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.sci-box p{font-size:10.5px;line-height:1.6;color:var(--ink-soft)}
+.equation{
+  margin-top:10px;padding:11px;border-radius:11px;background:var(--ink);color:#DBEAFE;
+  font-size:11px;font-weight:700;line-height:1.55;text-align:center;letter-spacing:.01em;
+}
+.task-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.task-list li{display:flex;gap:8px;align-items:flex-start;font-size:10.5px;line-height:1.4;color:var(--ink-soft);padding:5px 0}
+.task-check{
+  width:16px;height:16px;border-radius:50%;border:1.5px solid #CBD5E1;flex:none;
+  display:grid;place-items:center;font-size:9px;color:#fff;margin-top:1px;
+}
+.task-list li.done{color:var(--muted)}
+.task-list li.done .task-check{background:var(--ok);border-color:var(--ok)}
+.task-list li.done span:last-child{text-decoration:line-through;text-decoration-color:#CBD5E1}
+.task-progress{font-size:10px;font-weight:800;color:var(--accent)}
+
+/* LOG */
+.log-list{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.log-item{display:flex;gap:8px;font-size:10px;line-height:1.45;color:var(--ink-soft);padding-bottom:6px;border-bottom:1px dashed #F1F5F9}
+.log-item:last-child{border-bottom:none}
+.log-time{font-weight:800;color:#94A3B8;flex:none;font-variant-numeric:tabular-nums}
+.log-item.warn span:last-child{color:#B45309}
+.log-item.ok span:last-child{color:#15803D}
+
+/* RESULT */
+.result-card{padding:22px;text-align:center}
+.cert-top{font-size:9.5px;letter-spacing:.18em;font-weight:800;color:var(--accent);margin-bottom:5px}
+.result-card h2{font-size:22px;letter-spacing:-.03em;margin-bottom:3px}
+.result-sub{font-size:11px;color:var(--muted);margin-bottom:17px}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;text-align:left;margin-bottom:14px}
+.result-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#F8FAFC}
+.result-item span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.result-item strong{font-size:15px;letter-spacing:-.02em}
+.result-item small{font-size:9.5px;color:var(--muted)}
+.quality-badge{display:inline-flex;align-items:center;gap:6px;background:var(--ok-soft);color:#15803D;border:1px solid #BBF7D0;border-radius:999px;padding:7px 13px;font-size:11px;font-weight:800;margin-bottom:14px}
+.result-actions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.trophy{width:56px;height:56px;border-radius:50%;background:var(--warn-soft);color:var(--warn);display:grid;place-items:center;margin:0 auto 12px}
+.trophy .ico{width:28px;height:28px}
+.result-sub + .result-sub{margin-top:-12px}
+.congrats{background:var(--ok-soft);border:1px solid #BBF7D0;color:#166534;border-radius:12px;padding:11px 14px;font-size:12px;font-weight:700;line-height:1.55;margin-bottom:14px}
+.quiz-sum{border:1px solid var(--line);border-radius:14px;background:#F8FAFC;padding:14px;margin-bottom:14px;text-align:left}
+.quiz-sum-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:11px}
+.quiz-sum-head .big{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:3px}
+.quiz-sum-head .big small{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:0}
+.qr-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.qr-list li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left-width:3px;border-radius:10px;padding:8px 10px}
+.qr-list li.ok{border-left-color:var(--ok)}
+.qr-list li.bad{border-left-color:var(--danger)}
+.qr-n{width:20px;height:20px;border-radius:6px;background:#F1F5F9;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:var(--ink-soft);flex:none}
+.qr-body{flex:1;min-width:0;font-size:11.5px;line-height:1.4}
+.qr-body b{display:block}
+.qr-body small{color:var(--muted);font-size:10.5px}
+.qr-body em{display:block;font-style:normal;color:#991B1B;font-size:10.5px;margin-top:3px}
+.qr-mark{font-weight:800;font-size:13px}
+.qr-list li.ok .qr-mark{color:var(--ok)}
+.qr-list li.bad .qr-mark{color:var(--danger)}
+.result-note{font-size:10px;line-height:1.55;color:var(--muted);margin-top:14px;text-align:left;border-top:1px solid var(--line);padding-top:12px}
+
+/* LOGIN & RESULT EXTRA */
+.nis-count{display:block;font-size:9.5px;font-weight:700;color:#94A3B8;margin-top:4px;text-align:right}
+.rombel-hint{display:block;font-size:9.5px;line-height:1.5;color:#94A3B8;margin-top:7px}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.login-card.shake{animation:shakeX .4s ease}
+.award-stars{display:flex;justify-content:center;gap:5px;margin:0 0 10px}
+.award-stars svg{width:20px;height:20px;fill:#F59E0B;stroke:#B45309;stroke-width:1}
+
+/* TOASTS */
+#toasts{position:fixed;top:78px;right:18px;z-index:300;display:flex;flex-direction:column;gap:7px;width:330px;max-width:calc(100vw - 36px)}
+.toast{
+  background:var(--ink);color:#fff;border-radius:11px;padding:10px 13px;
+  font-size:11px;font-weight:600;line-height:1.45;box-shadow:0 14px 30px -10px rgba(15,23,42,.5);
+  border-left:3px solid var(--accent);animation:toastIn .2s ease-out;
+}
+.toast.warn{border-left-color:#F59E0B}
+.toast.ok{border-left-color:#22C55E}
+@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* DIALOG */
+.login-overlay,.quiz-overlay{
+  position:fixed;top:0;right:0;bottom:0;left:0;display:flex;padding:20px;overflow-y:auto;
+  background:linear-gradient(160deg,rgba(15,23,42,.82),rgba(15,23,42,.62));
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.login-overlay{z-index:200}
+.quiz-overlay{z-index:150}
+.login-overlay[hidden],.quiz-overlay[hidden]{display:none}
+.login-card{width:100%;max-width:440px;margin:auto}
+.dialog-card{background:#fff;border-radius:20px;padding:26px;box-shadow:0 40px 90px -30px rgba(15,23,42,.6)}
+.dialog-badge{display:inline-block;font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:5px 9px;border-radius:999px;margin-bottom:11px}
+.dialog-card h2{font-size:21px;line-height:1.2;letter-spacing:-.03em;margin-bottom:7px}
+.dialog-card > p{font-size:11.5px;line-height:1.6;color:var(--muted);margin-bottom:17px}
+.field{display:block;margin-bottom:12px}
+.field label{display:block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.field-error{display:none;font-size:10.5px;font-weight:700;line-height:1.4;color:var(--danger);margin-top:5px}
+.field.invalid .field-error{display:block}
+.field.invalid input{border-color:var(--danger);background:var(--danger-soft)}
+.field.invalid input:focus{box-shadow:0 0 0 3px rgba(220,38,38,.15)}
+.field.valid input{border-color:#86EFAC}
+.rombel-chips{display:flex;gap:6px;margin-top:7px}
+.rombel-chips .chip{flex:1;height:28px;padding:0 8px;font-size:10.5px}
+.field input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:12px;background:#F8FAFC;outline:none}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:#fff}
+.dialog-note{display:block;font-size:9.5px;line-height:1.55;color:var(--muted);margin-top:13px;text-align:center}
+
+/* QUIZ */
+.quiz-card{width:100%;max-width:580px;margin:auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 40px 90px -30px rgba(15,23,42,.6)}
+.quiz-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.quiz-badge{font-size:9.5px;letter-spacing:.14em;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:999px}
+.quiz-topic{font-size:10.5px;font-weight:800;color:var(--muted);text-align:right}
+.quiz-dots{display:flex;gap:5px;margin-bottom:14px}
+.quiz-dots i{flex:1;height:5px;border-radius:99px;background:#E2E8F0}
+.quiz-dots i.done{background:var(--accent)}
+.quiz-dots i.now{background:#93C5FD}
+.quiz-q{font-size:16px;line-height:1.45;letter-spacing:-.01em;margin-bottom:14px}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.quiz-opt{
+  display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;
+  border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;
+  font-size:12.5px;font-weight:600;line-height:1.5;color:var(--ink);transition:border-color .12s,background .12s;
+}
+.quiz-opt .key{width:24px;height:24px;border-radius:8px;background:#F1F5F9;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--ink-soft);flex:none}
+.quiz-opt:hover:not(:disabled){border-color:#93C5FD}
+.quiz-opt.selected{border-color:var(--accent);background:#EFF6FF}
+.quiz-opt.selected .key{background:var(--accent);color:#fff}
+.quiz-opt.correct{border-color:#22C55E;background:var(--ok-soft)}
+.quiz-opt.correct .key{background:var(--ok);color:#fff}
+.quiz-opt.wrong{border-color:var(--danger);background:var(--danger-soft)}
+.quiz-opt.wrong .key{background:var(--danger);color:#fff}
+.quiz-opt:disabled{opacity:1;cursor:default}
+.quiz-feedback{margin-top:12px;border-radius:12px;padding:11px 13px;font-size:11.5px;line-height:1.6}
+.quiz-feedback strong{display:block;font-size:12px;margin-bottom:3px}
+.quiz-feedback.ok{background:var(--ok-soft);color:#166534}
+.quiz-feedback.bad{background:var(--danger-soft);color:#991B1B}
+
+@media (max-width:1180px){
+  .workspace{grid-template-columns:238px minmax(0,1fr) 300px;padding:12px}
+}
+@media (max-width:980px){
+  body{height:auto;min-height:100dvh;overflow:visible}
+  .workspace{grid-template-columns:1fr;grid-template-rows:none;flex:none;min-height:0}
+  .reactor-svg{max-height:none}
+  .bench{order:1;overflow:visible}
+  .rack{order:2;max-height:420px}
+  .guide{order:3;max-height:none}
+  .panel-body{overflow:visible}
+  .topbar{padding:0 14px}
+  .brand-text span{display:none}
+  .pill small{display:none}
+  .stepper{padding:10px 14px}
+}
+@media (max-width:560px){
+  .brand-text strong{font-size:12px}
+  .pill{padding:0 9px;font-size:11px}
+  .apd-grid{grid-template-columns:1fr}
+  .result-grid{grid-template-columns:1fr}
+  .top-right .pill:first-child{display:none}
+}
+</style>
+</head>
+<body>
+
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.4 8.4A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3.6L14 9V3"/><path d="M7.5 16h9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 2.9 7.4 7 9 4.1-1.6 7-4.6 7-9V6l-7-3Z"/><path d="m9.5 12 1.7 1.7 3.3-3.4"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 12V5.5a1.5 1.5 0 0 1 3 0V12M14 12V7a1.5 1.5 0 0 1 3 0v7.5A5.5 5.5 0 0 1 11.5 20h-1A5.5 5.5 0 0 1 5 14.5V12a1.5 1.5 0 0 1 3 0v2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-mask" viewBox="0 0 24 24"><path d="M4 9.5 12 7l8 2.5v3.2c0 3.5-3.6 6.3-8 6.3s-8-2.8-8-6.3V9.5Z"/><path d="M8 11.5h.01M12 11h.01M16 11.5h.01M9 15h6"/></symbol>
+  <symbol id="i-hood" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM3 17v3M21 17v3"/><path d="M7 8h10M7 11h7"/></symbol>
+  <symbol id="i-bottle" viewBox="0 0 24 24"><path d="M9 3h6M10 3v4l-2 2.5V20a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V9.5L14 7V3"/><path d="M8 13h8"/></symbol>
+  <symbol id="i-grain" viewBox="0 0 24 24"><path d="M7 20c0-5 2-9 5-12 3 3 5 7 5 12"/><path d="M9 14h6M8 17h8"/></symbol>
+  <symbol id="i-acid" viewBox="0 0 24 24"><path d="M12 3 6 14a6 6 0 1 0 12 0L12 3Z"/><path d="M9.5 15.5a2.5 2.5 0 0 0 2.5 2.5"/></symbol>
+  <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3S6 10 6 14a6 6 0 0 0 12 0c0-4-6-11-6-11Z"/><path d="M9 15a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-oil" viewBox="0 0 24 24"><path d="M9 8h6l1 12H8L9 8Z"/><path d="M9 8c0-2 1.5-3 3-3s3 1 3 3M8 12h8"/></symbol>
+  <symbol id="i-funnel" viewBox="0 0 24 24"><path d="M4 4h16l-6 8v7l-4 2v-9L4 4Z"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M4 8h16M4 8l-2 5a3 3 0 0 0 6 0L6 8M20 8l-2 5a3 3 0 0 0 6 0l-2-5" transform="translate(-1)"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0Z"/><path d="M12 9v6"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3 1-5 1-8Z"/></symbol>
+  <symbol id="i-stir" viewBox="0 0 24 24"><path d="M12 3v10M5 13h14M7 17c2-1 4-1 5 0s3 1 5 0M7 20c2-1 4-1 5 0s3 1 5 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4"/></symbol>
+  <symbol id="i-condensor" viewBox="0 0 24 24"><path d="M10 2v3M14 2v3M10 19v3M14 19v3"/><rect x="7" y="5" width="10" height="14" rx="4.5"/><circle cx="12" cy="9" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="15" r="1.7"/></symbol>
+  <symbol id="i-hose" viewBox="0 0 24 24"><path d="M3 17c3.5 0 3.5-6 7-6s3.5 6 7 6 2.5-3 4-5"/><path d="M3 20h1M22 10h-1" opacity=".5"/></symbol>
+  <symbol id="i-pump" viewBox="0 0 24 24"><rect x="3" y="11" width="13" height="8" rx="2"/><circle cx="9.5" cy="15" r="2.5"/><path d="M16 13h3V6h4"/></symbol>
+  <symbol id="i-bucket" viewBox="0 0 24 24"><path d="M5 7h14l-2.2 13H7.2L5 7Z"/><path d="M4 7h16"/><path d="M8 12h8" opacity=".5"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><svg class="ico"><use href="#i-flask"/></svg></div>
+    <div class="brand-text">
+      <strong>Lab Maya PIPAS</strong>
+      <span>Pembuatan Biodiesel dari Minyak Jelantah</span>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="pill" id="studentChip"><small>Belum masuk</small></div>
+    <div class="pill accent" id="scoreChip">Skor 100</div>
+    <div class="pill"><span class="dot-live"></span><span id="timeChip">00:00:00</span></div>
+  </div>
+</header>
+
+<div class="stepper" id="stepper"></div>
+
+<main class="workspace">
+  <aside class="panel rack">
+    <div class="panel-head">
+      <h2>Rak Alat & Bahan</h2>
+      <span class="badge info" id="rackBadge">5 bahan</span>
+    </div>
+    <div class="panel-body">
+      <div class="rack-tabs">
+        <button class="active" data-action="rack-tab" data-tab="Bahan">Bahan</button>
+        <button data-action="rack-tab" data-tab="Alat">Alat</button>
+      </div>
+      <div class="rack-grid" id="rackGrid"></div>
+      <div class="rack-hint">Klik bahan untuk memakai, atau seret ke meja kerja. Alat hanya menampilkan fungsi.</div>
+    </div>
+  </aside>
+
+  <section class="bench" id="benchView"></section>
+
+  <aside class="panel guide">
+    <div class="panel-head">
+      <h2>Panduan & Tugas</h2>
+      <span class="badge info" id="taskProgress">0/0</span>
+    </div>
+    <div class="panel-body">
+      <div class="guide-body" id="guideBody"></div>
+      <div class="card" style="margin-top:12px;box-shadow:none">
+        <div class="card-pad" style="padding:12px">
+          <div class="mini-label" style="margin-bottom:7px">Daftar Tugas</div>
+          <ul class="task-list" id="taskList"></ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top:10px;box-shadow:none">
+        <div class="card-pad" style="padding:12px">
+          <div class="mini-label" style="margin-bottom:7px">Catatan Pengamatan</div>
+          <ul class="log-list" id="logList"></ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="toasts"></div>
+
+<div class="login-overlay" id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <form class="dialog-card login-card" id="loginForm" novalidate>
+    <div class="dialog-badge">LAB MAYA • PIPAS</div>
+    <h2 id="loginTitle">Pembuatan Biodiesel dari Minyak Jelantah</h2>
+    <p>Praktikum virtual dua tahap: esterifikasi asam untuk FFA tinggi, lalu transesterifikasi basa. Isi data dirimu dengan benar untuk masuk.</p>
+    <div class="field" id="fldName">
+      <label for="inpName">Nama Siswa</label>
+      <input id="inpName" type="text" placeholder="Contoh: Budi Santoso" autocomplete="name" maxlength="60">
+      <p class="field-error" id="errName"></p>
+    </div>
+    <div class="field" id="fldNis">
+      <label for="inpNis">NIS</label>
+      <input id="inpNis" type="text" inputmode="numeric" placeholder="8 angka, contoh: 12345678" autocomplete="off">
+      <small class="nis-count" id="nisCount">0/8 angka</small>
+      <p class="field-error" id="errNis"></p>
+    </div>
+    <div class="field" id="fldRombel">
+      <label for="inpRombel">Rombel</label>
+      <input id="inpRombel" type="text" placeholder="Contoh: PPLG X-2" autocomplete="off" autocapitalize="characters" maxlength="14">
+      <div class="rombel-chips">
+        <button type="button" class="chip" data-rombel="PPLG">PPLG</button>
+        <button type="button" class="chip" data-rombel="TJKT">TJKT</button>
+        <button type="button" class="chip" data-rombel="DKV">DKV</button>
+      </div>
+      <small class="rombel-hint">Pilih jurusan (wajib), angka kelas opsional. Contoh: PPLG X-2, TJKT X-1, DKV X-3.</small>
+      <p class="field-error" id="errRombel"></p>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" id="btnStart" type="submit">Masuk Laboratorium</button>
+    <small class="dialog-note">Metanol toksik & mudah terbakar; KOH dan H₂SO₄ korosif. Praktikum virtual ini media pembelajaran, bukan pengganti prosedur lab sungguhan.</small>
+  </form>
+</div>
+
+<div class="quiz-overlay" id="quizOverlay" role="dialog" aria-modal="true" aria-labelledby="quizTitle" hidden>
+  <div class="quiz-card" id="quizBody"></div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const samples = {
+  A:{id:'A',name:'Jelantah Rumah Tangga',ffa:0.8,color:'#D97706',
+     desc:'FFA rendah. Jalur transesterifikasi basa langsung.',route:'base'},
+  B:{id:'B',name:'Jelantah Restoran',ffa:2.5,color:'#B45309',
+     desc:'FFA sedang. Esterifikasi asam disarankan sebelum transesterifikasi.',route:'acid'},
+  C:{id:'C',name:'Jelantah Gorengan Berulang',ffa:5.6,color:'#78350F',
+     desc:'FFA tinggi. Wajib esterifikasi asam untuk mencegah penyabunan.',route:'acid'}
+};
+
+const apdList = [
+  {key:'jas',label:'Jas Lab',icon:'i-shield'},
+  {key:'gloves',label:'Sarung Tangan',icon:'i-hand'},
+  {key:'goggles',label:'Goggles',icon:'i-eye'},
+  {key:'masker',label:'Masker',icon:'i-mask'}
+];
+
+const rackItems = [
+  {key:'minyak',name:'Minyak Jelantah',type:'Bahan',icon:'i-oil',reagent:false,
+   desc:'Bahan baku utama. Kadar FFA menentukan jalur katalis.'},
+  {key:'methanol',name:'Metanol CH₃OH',type:'Bahan',icon:'i-bottle',reagent:true,
+   desc:'Pereaksi alkohol. Digunakan pada esterifikasi dan transesterifikasi.'},
+  {key:'koh',name:'KOH',type:'Bahan',icon:'i-grain',reagent:true,
+   desc:'Katalis basa untuk transesterifikasi. Larutkan dalam metanol lebih dulu.'},
+  {key:'h2so4',name:'H₂SO₄',type:'Bahan',icon:'i-acid',reagent:true,
+   desc:'Katalis asam untuk esterifikasi FFA tinggi.'},
+  {key:'aquades',name:'Aquades',type:'Bahan',icon:'i-water',reagent:false,
+   desc:'Air murni untuk pencucian biodiesel.'},
+  {key:'reaktor',name:'Labu Leher Tiga 250 mL',type:'Alat',icon:'i-flask',reagent:false,
+   desc:'Labu reaksi utama, sudah terpasang di atas mesin panas. Leher tengah: kondensor, kanan: termometer, kiri: stopper.'},
+  {key:'hotplate',name:'Hotplate & Stirrer',type:'Alat',icon:'i-fire',reagent:false,
+   desc:'Mesin pemanas + pengaduk magnetik (LMS HTS-1003). Suhu optimal reaksi 60°C.'},
+  {key:'thermo',name:'Termometer',type:'Alat',icon:'i-thermo',reagent:false,
+   desc:'Terpasang di leher kanan labu. Mengukur suhu campuran reaksi.'},
+  {key:'kondensor',name:'Kondensor Bola',type:'Alat',icon:'i-condensor',reagent:false,
+   desc:'Terpasang di leher tengah. Mengembunkan uap (reflux) agar reaksi 60°C tidak menguap habis.'},
+  {key:'selang',name:'Selang Karet',type:'Alat',icon:'i-hose',reagent:false,
+   desc:'Menyalurkan air dari pompa naik ke kondensor, lalu kembali ke ember.'},
+  {key:'pompa',name:'Pompa Air WP-3700',type:'Alat',icon:'i-pump',reagent:false,
+   desc:'Mensirkulasikan air dari ember ke selubung kondensor. Dinyalakan lewat panel kontrol.'},
+  {key:'ember',name:'Ember Air',type:'Alat',icon:'i-bucket',reagent:false,
+   desc:'Wadah air pendingin; pompa tercelut di dalamnya untuk sirkulasi.'},
+  {key:'funnel',name:'Corong Pisah',type:'Alat',icon:'i-funnel',reagent:false,
+   desc:'Menggantung di dinding tiang. Berisi gliserol — hanya tampilan, tidak berfungsi.'},
+  {key:'scale',name:'Neraca',type:'Alat',icon:'i-scale',reagent:false,
+   desc:'Menimbang KOH dan bahan padat lainnya.'},
+  {key:'stirrer',name:'Pengaduk Magnetik',type:'Alat',icon:'i-stir',reagent:false,
+   desc:'Stir bar di dalam labu berputar lewat gaya magnet dari mesin bawah.'}
+];
+
+const stageNames = ['K3 & FFA','Esterifikasi','Transesterifikasi','Pemisahan','Pemurnian','Hasil'];
+
+const guideData = {
+  0:{
+    title:'Persiapan K3 & Analisis FFA',
+    body:'Gunakan APD lengkap, nyalakan lemari asam, lalu pilih sampel minyak jelantah. Kadar FFA menentukan apakah minyak perlu esterifikasi asam sebelum transesterifikasi basa.',
+    sci:'FFA tinggi bereaksi dengan katalis basa membentuk sabun. Sabun menurunkan rendemen dan menyulitkan pemisahan. Karena itu sampel dengan FFA di atas 2% menjalani esterifikasi asam lebih dahulu.',
+    eq:'Trigliserida + 3 CH₃OH ⇌ 3 R-COOCH₃ + C₃H₅(OH)₃'
+  },
+  1:{
+    title:'Esterifikasi Asam',
+    body:'Tambahkan metanol berlebih, lalu H₂SO₄ 1% b/b. Panaskan hingga 60°C, aduk 60 menit, diamkan, dan buang lapisan air yang terbentuk.',
+    sci:'H₂SO₄ mengkatalisis esterifikasi asam lemak bebas menjadi metil ester. Tahap ini menurunkan angka asam sebelum katalis basa ditambahkan.',
+    eq:'R-COOH + CH₃OH ⇌ R-COOCH₃ + H₂O'
+  },
+  2:{
+    title:'Transesterifikasi Basa',
+    body:'Larutkan KOH dalam metanol, lalu tambahkan ke minyak. Panaskan pada 60°C, aduk 30 menit, kemudian diamkan hingga terbentuk dua lapisan.',
+    sci:'KOH memutus ikatan ester trigliserida. Metanol menggantikan gliserol, menghasilkan metil ester (biodiesel) dan gliserol sebagai produk samping.',
+    eq:'Trigliserida + 3 CH₃OH ⇌ 3 R-COOCH₃ + C₃H₅(OH)₃'
+  },
+  3:{
+    title:'Pemisahan Gliserol',
+    body:'Buka kran corong pisah perlahan. Gliserol memiliki densitas lebih besar sehingga berada di lapisan bawah, sedangkan biodiesel berada di lapisan atas.',
+    sci:'Pemisahan terjadi karena perbedaan densitas. Gliserol sekitar 1,26 g/cm³, biodiesel sekitar 0,88 g/cm³. Jangan membuang lapisan biodiesel.',
+    eq:''
+  },
+  4:{
+    title:'Pencucian & Pengeringan',
+    body:'Cuci biodiesel dengan aquades hangat dua kali untuk menghilangkan sisa KOH, metanol, dan sabun. Setelah itu keringkan pada suhu 110°C.',
+    sci:'Pencucian menurunkan kadar sabun dan angka asam. Pengeringan menghilangkan air agar biodiesel jernih, stabil, dan tidak keruh.',
+    eq:''
+  },
+  5:{
+    title:'Uji Kualitas & Laporan',
+    body:'Bandingkan hasil dengan standar mutu biodiesel. Parameter utama meliputi rendemen, densitas, viskositas, angka asam, dan titik nyala.',
+    sci:'Biodiesel yang baik memiliki densitas 0,86–0,90 g/cm³, viskositas 3,5–5,0 cSt, angka asam di bawah 0,5 mg KOH/g, dan titik nyala di atas 130°C.',
+    eq:''
+  }
+};
+
+/* ================= STATE ================= */
+function freshState(){
+  return {
+    started:false,
+    student:{name:'',nis:'',rombel:''},
+    score:100,
+    stage:0,
+    sample:null,
+    route:null,
+    safety:{jas:false,gloves:false,goggles:false,masker:false,hood:false},
+    reactor:{
+      temp:25,targetTemp:60,heating:false,pump:false,
+      oil:0,methanol:0,koh:0,h2so4:0,water:0,
+      settled:false,reaction:{active:false,progress:0}
+    },
+    flags:{
+      methanolEster:false,h2so4:false,esterReacted:false,waterSeparated:false,
+      methanolTrans:false,koh:false,transReacted:false,glycerolSeparated:false,
+      washCount:0,washing:false,dried:false
+    },
+    penalties:new Set(),
+    busy:false,busyLabel:'',
+    log:[],
+    quiz:[],
+    result:null
+  };
+}
+let state = freshState();
+let sessionSeconds = 0;
+let rackTab = 'Bahan';
+let reactionTimer = null;
+
+/* ================= UTIL ================= */
+const $ = (sel,root=document)=>root.querySelector(sel);
+const $$ = (sel,root=document)=>[...root.querySelectorAll(sel)];
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+
+function fmtTime(s){
+  const h=String(Math.floor(s/3600)).padStart(2,'0');
+  const m=String(Math.floor((s%3600)/60)).padStart(2,'0');
+  const sec=String(s%60).padStart(2,'0');
+  return `${h}:${m}:${sec}`;
+}
+function nowTime(){
+  return new Date().toLocaleTimeString('id-ID',{hour12:false});
+}
+function toast(msg,type='info'){
+  const box=$('#toasts');
+  if(!box) return;
+  const el=document.createElement('div');
+  el.className='toast '+type;
+  el.textContent=msg;
+  box.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .25s';setTimeout(()=>el.remove(),260)},3800);
+}
+function log(text,type='info'){
+  state.log.unshift({time:nowTime(),text,type});
+  if(state.log.length>70) state.log.pop();
+  renderLog();
+}
+function penalty(pts,msg){
+  state.score=Math.max(0,state.score-pts);
+  log(`−${pts} poin: ${msg}`,'warn');
+  toast(`−${pts} poin — ${msg}`,'warn');
+  renderHeader();
+}
+function penaltyOnce(tag,pts,msg){
+  if(state.penalties.has(tag)) return;
+  state.penalties.add(tag);
+  penalty(pts,msg);
+}
+function allSafety(){
+  return apdList.every(a=>state.safety[a.key]) && state.safety.hood;
+}
+function allReagentsEster(){
+  return state.flags.methanolEster && state.flags.h2so4;
+}
+function allReagentsTrans(){
+  return state.flags.methanolTrans && state.flags.koh;
+}
+function tempOk(){
+  return state.reactor.temp>=55 && state.reactor.temp<=65;
+}
+
+/* ================= RENDER ================= */
+function renderAll(){
+  renderHeader();
+  renderStepper();
+  renderRack();
+  renderBench();
+  renderGuide();
+  renderTasks();
+  renderLog();
+}
+function renderHeader(){
+  const sc=$('#scoreChip');
+  if(sc){
+    sc.textContent=`Skor ${state.score}`;
+    sc.classList.toggle('warn',state.score<80);
+    sc.classList.toggle('accent',state.score>=80);
+  }
+  const st=$('#studentChip');
+  if(st){
+    st.innerHTML=state.student.name
+      ? `<span>${esc(state.student.name)}</span><small>${esc(state.student.rombel)} · ${esc(state.student.nis)}</small>`
+      : '<small>Belum masuk</small>';
+  }
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function renderStepper(){
+  const el=$('#stepper'); if(!el) return;
+  el.innerHTML=stageNames.map((name,i)=>{
+    const active=state.stage===i;
+    const done=state.stage>i;
+    const skipped=state.route==='base' && i===1;
+    return `<div class="step ${active?'active':''} ${done?'done':''} ${skipped?'skipped':''}">
+      <span class="step-num">${done?'✓':i}</span>
+      <span class="step-label">${name}${skipped?' <em>(dilewati)</em>':''}</span>
+    </div>`;
+  }).join('<div class="step-line"></div>');
+}
+function renderRack(){
+  const grid=$('#rackGrid'); if(!grid) return;
+  const items=rackItems.filter(it=>it.type===rackTab);
+  grid.innerHTML=items.map(it=>{
+    const attr=it.reagent?`data-reagent="${it.key}" draggable="true"`:`data-info="${it.key}"`;
+    const sub=it.type==='Bahan'?(it.reagent?'Klik / seret':'Info bahan'):'Info alat';
+    return `<button class="rack-item ${it.reagent?'reagent':''}" ${attr} title="${esc(it.desc)}">
+      <svg class="ico"><use href="#${it.icon}"/></svg>
+      <b>${it.name}</b>
+      <span>${sub}</span>
+    </button>`;
+  }).join('');
+  const badge=$('#rackBadge');
+  if(badge) badge.textContent=`${items.length} ${rackTab.toLowerCase()}`;
+  $$('.rack-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===rackTab));
+}
+function renderBench(){
+  const el=$('#benchView'); if(!el) return;
+  if(state.stage===0){
+    el.innerHTML=safetyHTML();
+  }else if(state.stage===5){
+    el.innerHTML=resultHTML();
+  }else{
+    el.innerHTML=labHTML();
+  }
+  updateReactorVisual();
+  updateProgressUI();
+}
+function safetyHTML(){
+  const ready=allSafety() && !!state.sample;
+  const missing=[];
+  apdList.forEach(a=>{if(!state.safety[a.key])missing.push(a.label);});
+  if(!state.safety.hood)missing.push('Lemari Asam');
+  if(!state.sample)missing.push('Sampel Minyak');
+  const apd=apdList.map(a=>{
+    const on=state.safety[a.key];
+    return `<button class="apd-tile ${on?'on':''}" data-action="toggle-apd" data-key="${a.key}">
+      <svg class="ico"><use href="#${a.icon}"/></svg>
+      <span>${a.label}</span><b>${on?'✓':'—'}</b>
+    </button>`;
+  }).join('');
+  const sampleCards=Object.values(samples).map(s=>{
+    const sel=state.sample===s.id;
+    return `<button class="sample-item ${sel?'selected':''}" data-action="select-sample" data-sample="${s.id}">
+      <div class="sample-top"><strong>${s.id}. ${s.name}</strong><span class="ffa">FFA ${s.ffa.toFixed(1).replace('.',',')}%</span></div>
+      <p>${s.desc}</p>
+      <div class="ffa-bar"><i style="width:${clamp(s.ffa/6*100,8,100)}%"></i></div>
+    </button>`;
+  }).join('');
+  return `<div class="card card-pad">
+    <div class="card-title"><h3>Kontrol Keselamatan Lab (K3)</h3>
+      <span class="badge ${allSafety()?'ok':'warn'}">${allSafety()?'APD lengkap':'Belum lengkap'}</span>
+    </div>
+    <div class="apd-grid">${apd}</div>
+    <button class="hood-tile ${state.safety.hood?'on':''}" data-action="toggle-hood">
+      <svg class="ico"><use href="#i-hood"/></svg>
+      <span>Lemari Asam (Fume Hood)</span>
+      <b style="font-size:10px;color:${state.safety.hood?'#15803D':'#94A3B8'}">${state.safety.hood?'AKTIF':'MATI'}</b>
+    </button>
+  </div>
+  <div class="card card-pad">
+    <div class="card-title"><h3>Pilih Sampel Minyak Jelantah</h3>
+      <span class="badge info">Berdasarkan FFA</span>
+    </div>
+    <div class="sample-list">${sampleCards}</div>
+    <button class="btn btn-primary btn-block btn-lg" data-action="start-process" ${ready?'':'disabled'}>Mulai Proses →</button>
+    <p class="hint">${ready?'Siap. Jalur proses akan ditentukan otomatis dari kadar FFA sampel.':'Belum lengkap: '+esc(missing.join(', '))+'. Lengkapi semuanya untuk membuka tombol Mulai Proses.'}</p>
+  </div>`;
+}
+function labHTML(){
+  return `<div class="reactor-card" id="dropZone">
+    <div class="reactor-topline">
+      <span class="dot-live"></span> SET REAKSI TERPASANG — SIAP PRAKTIK
+      <span class="spacer"></span>
+      <span class="temp-pill" id="pumpPill"><svg class="ico" style="width:13px;height:13px"><use href="#i-water"/></svg><span id="pumpPillText">POMPA OFF</span></span>
+      <span class="temp-pill"><svg class="ico" style="width:13px;height:13px"><use href="#i-thermo"/></svg><span id="tempPill">${Math.round(state.reactor.temp)}°C</span></span>
+    </div>
+    ${reactorSVG()}
+    <div class="reactor-meta">
+      <span class="meta-chip">Tahap <b>${state.stage}/5</b></span>
+      <span class="meta-chip">Sampel <b>${state.sample?state.sample:'—'}</b></span>
+      <span class="meta-chip">Jalur <b>${state.route==='acid'?'Asam':'Basa'}</b></span>
+      <span class="meta-chip">Vol. <b>${state.reactor.oil||0} mL</b></span>
+    </div>
+  </div>
+  <div class="card console">
+    <div class="console-head"><h3>Panel Kontrol</h3><span class="mini-label">${stageNames[state.stage]}</span></div>
+    ${controlsHTML()}
+  </div>`;
+}
+function reactorSVG(){
+  /* SET REAKSI REFUX TERPASANG LENGKAP (semua alat dari foto dijadikan satu):
+     - Tiang penyangga (kiri) + jepeng kondensor + dinding ranting untuk corong pisah
+     - Mesin pemanas + pengaduk magnetik di bawah, labu leher tiga di atasnya
+     - Leher TENGAH: kondensor bola (selubung air dari pompa) | leher KANAN: termometer | leher KIRI: stopper
+     - Ember berisi air + pompa tercelut (kanan); selang naik ke kondensor lalu kembali ke ember
+     - Corong pisah berisi gliserol menggantung di dinding tiang (tampilan saja)
+     Geometri cairan labu: clipPath r=88 pada (400,336); BASE=432 (dipakai updateReactorVisual). */
+  const NECK_L='M324 291.6A88 88 0 0 1 352 262.2L352 170L324 170Z';
+  const NECK_C='M385 249.3A88 88 0 0 1 415 249.3L415 156L385 156Z';
+  const NECK_R='M448 262.2A88 88 0 0 1 476 291.6L476 170L448 170Z';
+  const FUNNEL_BODY='M176 182C160 206 150 232 155 262C159 285 168 296 178 298C188 296 197 285 201 262C206 232 196 206 180 182Z';
+  const GLASS='fill="#F8FAFC" fill-opacity=".1" stroke="#94A3B8"';
+  return `<svg class="reactor-svg" id="reactorSvg" viewBox="0 0 780 560" aria-label="Set reaksi reflux lengkap: labu leher tiga di mesin panas-pengaduk, kondensor bola di leher tengah, termometer di leher kanan, stopper di leher kiri, corong pisah di tiang, pompa air dan ember">
+    <defs>
+      <clipPath id="flaskClip"><circle cx="400" cy="336" r="88"/></clipPath>
+      <clipPath id="funnelClip"><path d="${FUNNEL_BODY}"/></clipPath>
+      <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".14"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity=".04"/>
+      </linearGradient>
+      <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1D2B47"/>
+        <stop offset="1" stop-color="#111A2D"/>
+      </linearGradient>
+      <linearGradient id="machineGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3B82F6"/>
+        <stop offset="1" stop-color="#1D4ED8"/>
+      </linearGradient>
+    </defs>
+
+    <g id="hoodGroup" opacity=".35">
+      <rect x="22" y="14" width="736" height="492" rx="14" fill="none" stroke="#475569" stroke-dasharray="6 7" stroke-width="1.2"/>
+      <text x="746" y="40" text-anchor="end" fill="#64748B" font-size="10" font-weight="700" letter-spacing="2">LEMARI ASAM</text>
+    </g>
+
+    <g class="steam">
+      <path d="M396 34q-8 -9 0 -18" stroke="#CBD5E1" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <path d="M406 36q8 -9 0 -18" stroke="#CBD5E1" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <path d="M401 22q-6 -7 0 -13" stroke="#CBD5E1" fill="none" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <rect x="20" y="506" width="740" height="10" rx="5" fill="#0B1222" stroke="#1E293B"/>
+
+    <g id="standGroup">
+      <rect x="26" y="494" width="156" height="12" rx="5" fill="#1E293B" stroke="#475569"/>
+      <rect x="52" y="72" width="10" height="422" rx="2" fill="#3F4A5A" stroke="#64748B" stroke-width="1.2"/>
+      <rect x="54" y="72" width="2" height="422" fill="#94A3B8" opacity=".35"/>
+      <rect x="48" y="92" width="18" height="16" rx="3" fill="#334155" stroke="#64748B"/>
+      <rect x="62" y="96" width="318" height="7" rx="3.5" fill="#475569"/>
+      <path d="M62 192C100 180 140 166 178 152" stroke="#475569" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <circle cx="178" cy="152" r="3.5" fill="none" stroke="#94A3B8" stroke-width="1.5"/>
+    </g>
+
+    <g id="bucketGroup">
+      <path d="M598 430L742 430L732 506L608 506Z" fill="#1E3A5F" stroke="#3B5B7E" stroke-width="1.5"/>
+      <path d="M612 452L728 452L726 502L614 502Z" fill="#38BDF8" opacity=".42"/>
+      <ellipse cx="670" cy="452" rx="58" ry="5.5" fill="#7DD3FC" opacity=".5"/>
+      <ellipse cx="670" cy="430" rx="72" ry="7" fill="#16273B" stroke="#3B5B7E" stroke-width="1.3"/>
+      <g class="pump-vibe">
+        <rect x="662" y="428" width="16" height="16" rx="2" fill="#475569" stroke="#64748B"/>
+        <rect x="634" y="442" width="72" height="48" rx="8" fill="#3F4A5A" stroke="#64748B" stroke-width="1.3"/>
+        <circle cx="670" cy="468" r="15" fill="#2B3648" stroke="#64748B" stroke-width="1.2"/>
+        <circle cx="670" cy="468" r="5.5" fill="#1E293B" stroke="#64748B"/>
+        <circle id="pumpLamp" cx="646" cy="452" r="2.6"/>
+        <rect x="688" y="456" width="12" height="4" rx="2" fill="#64748B"/>
+      </g>
+    </g>
+
+    <g id="hoseGroup">
+      <path id="hoseSupply" d="M670 426C700 408 728 388 740 358C756 316 754 190 724 122C696 62 580 38 480 46C452 49 438 56 429 66" fill="none" stroke="#E2E8F0" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/>
+      <path class="flow" d="M670 426C700 408 728 388 740 358C756 316 754 190 724 122C696 62 580 38 480 46C452 49 438 56 429 66" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 11"/>
+      <path id="hoseReturn" d="M430 134C458 140 486 166 508 194C536 228 566 272 598 314C620 348 640 368 652 432" fill="none" stroke="#E2E8F0" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/>
+      <path class="flow" d="M430 134C458 140 486 166 508 194C536 228 566 272 598 314C620 348 640 368 652 432" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 11"/>
+      <path class="cond-water" d="M652 432V449" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <ellipse id="pourSplash" cx="652" cy="450" rx="7" ry="2.5" fill="#BAE6FD" opacity="0"/>
+    </g>
+
+    <g id="machineGroup">
+      <rect x="288" y="420" width="224" height="13" rx="4" fill="#E2E8F0" stroke="#94A3B8"/>
+      <rect id="plateGlow" x="292" y="421.5" width="216" height="10" rx="4" fill="#FB923C"/>
+      <rect x="300" y="433" width="200" height="73" rx="11" fill="url(#machineGrad)" stroke="#1E40AF"/>
+      <rect x="306" y="439" width="188" height="8" rx="4" fill="#60A5FA" opacity=".35"/>
+      <circle cx="352" cy="470" r="9.5" fill="#1E40AF" stroke="#93C5FD" stroke-width="1.5"/>
+      <circle cx="352" cy="463.2" r="2.2" fill="#DBEAFE"/>
+      <circle cx="448" cy="470" r="9.5" fill="#1E40AF" stroke="#93C5FD" stroke-width="1.5"/>
+      <g class="knob-stir-mark"><circle cx="448" cy="463.2" r="2.2" fill="#DBEAFE"/></g>
+      <circle id="heatLamp" cx="400" cy="452" r="3.5"/>
+      <text x="400" y="495" text-anchor="middle" fill="#BFDBFE" opacity=".75" font-size="7" font-weight="700" letter-spacing="1.5">LMS HTS-1003 · HOTPLATE MAGNETIC STIRRER</text>
+    </g>
+
+    <g id="flaskGroup">
+      <circle cx="400" cy="336" r="88" fill="url(#bodyGrad)" stroke="#94A3B8" stroke-width="2"/>
+      <path d="${NECK_L}" fill="url(#glassGrad)" stroke="#94A3B8" stroke-width="2" stroke-linejoin="round"/>
+      <path d="${NECK_C}" fill="url(#glassGrad)" stroke="#94A3B8" stroke-width="2" stroke-linejoin="round"/>
+      <path d="${NECK_R}" fill="url(#glassGrad)" stroke="#94A3B8" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="377" y="148" width="46" height="9" rx="2" fill="#2A3850" stroke="#94A3B8" stroke-width="1.3"/>
+      <rect x="321" y="163" width="36" height="9" rx="2" fill="#2A3850" stroke="#94A3B8" stroke-width="1.3"/>
+      <rect x="443" y="163" width="38" height="9" rx="2" fill="#2A3850" stroke="#94A3B8" stroke-width="1.3"/>
+      <path d="M328 163L346 163L342 141L332 141Z" fill="#334155" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round"/>
+      <rect x="327" y="133" width="20" height="8" rx="2.5" fill="#475569" stroke="#94A3B8" stroke-width="1.2"/>
+    </g>
+
+    <g clip-path="url(#flaskClip)">
+      <rect id="liquidTop" x="300" y="324" width="200" height="108" fill="#B45309" opacity=".92"/>
+      <rect id="liquidBottom" x="300" y="432" width="200" height="0" fill="#78350F" opacity=".96"/>
+      <rect id="liquidWater" x="300" y="432" width="200" height="0" fill="#38BDF8" opacity=".55"/>
+      <g class="bubbles">
+        <circle cx="372" cy="400" r="3.5" fill="#FDE68A" opacity=".8"/>
+        <circle cx="392" cy="418" r="3" fill="#FDE68A" opacity=".75"/>
+        <circle cx="412" cy="398" r="4.5" fill="#FDE68A" opacity=".8"/>
+        <circle cx="430" cy="412" r="3" fill="#FDE68A" opacity=".7"/>
+        <circle cx="400" cy="420" r="3" fill="#FDE68A" opacity=".65"/>
+      </g>
+      <rect class="stir-bar" x="380" y="412" width="40" height="6" rx="3" fill="#CBD5E1"/>
+    </g>
+    <path d="M340 292A78 78 0 0 1 386 258" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+    <g id="thermoGroup">
+      <rect x="460" y="131" width="3.5" height="199" rx="1.75" fill="#E2E8F0" fill-opacity=".92"/>
+      <rect id="thermoCol" x="460.9" y="300" width="1.9" height="30" fill="#DC2626"/>
+      <circle cx="461.75" cy="332" r="5.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.3"/>
+      <circle cx="461.75" cy="128" r="3.5" fill="#CBD5E1"/>
+      <path d="M466 138h5M466 148h3M466 158h5" stroke="#94A3B8" stroke-width="1"/>
+    </g>
+
+    <g id="condensorGroup">
+      <rect x="392" y="138" width="16" height="60" ${GLASS} stroke-width="1"/>
+      <rect x="394" y="46" width="12" height="112" ${GLASS} stroke-width="1.1"/>
+      <rect x="390" y="39" width="20" height="8" rx="2" ${GLASS} stroke-width="1.1"/>
+      <circle cx="400" cy="76" r="9.5" ${GLASS} stroke-width="1.1"/>
+      <circle cx="400" cy="95" r="9.5" ${GLASS} stroke-width="1.1"/>
+      <circle cx="400" cy="114" r="9.5" ${GLASS} stroke-width="1.1"/>
+      <circle cx="400" cy="133" r="9.5" ${GLASS} stroke-width="1.1"/>
+      <rect x="384" y="60" width="32" height="80" rx="8" fill="url(#glassGrad)" stroke="#94A3B8" stroke-width="1.8"/>
+      <rect class="cond-water" x="386" y="62" width="28" height="76" fill="#38BDF8" opacity="0"/>
+      <path class="flow" d="M390.5 66V134" stroke="#7DD3FC" stroke-width="1.6" stroke-dasharray="6 9" fill="none"/>
+      <path class="flow" d="M409.5 66V134" stroke="#7DD3FC" stroke-width="1.6" stroke-dasharray="6 9" fill="none"/>
+      <rect x="416" y="64" width="15" height="8" rx="2" ${GLASS} stroke-width="1.1"/>
+      <rect x="416" y="130" width="15" height="8" rx="2" ${GLASS} stroke-width="1.1"/>
+      <rect x="376" y="84" width="48" height="12" rx="5" fill="#334155" stroke="#64748B" stroke-width="1.2"/>
+    </g>
+
+    <g id="funnelGroup">
+      <rect x="170" y="157" width="16" height="7" rx="2" fill="#475569" stroke="#94A3B8" stroke-width="1.2"/>
+      <path d="M172 164L184 164L181 173L175 173Z" fill="#334155" stroke="#94A3B8" stroke-width="1.2"/>
+      <path d="M175 173L181 173L183 182L173 182Z" ${GLASS} stroke-width="1.2"/>
+      <path d="${FUNNEL_BODY}" fill="#F8FAFC" fill-opacity=".1" stroke="#94A3B8" stroke-width="1.6" stroke-linejoin="round"/>
+      <g clip-path="url(#funnelClip)">
+        <rect x="148" y="250" width="62" height="50" fill="#78350F" opacity=".95"/>
+      </g>
+      <rect x="174.4" y="298" width="7.2" height="16" fill="#78350F" opacity=".95"/>
+      <path d="M173 298L183 298L181.5 318L174.5 318Z" ${GLASS} stroke-width="1.2"/>
+      <path d="M190 236h8M192 250h8M190 264h8" stroke="#94A3B8" stroke-width="1" opacity=".55"/>
+      <path d="M162 210C157 224 155 240 157 256" stroke="#FFFFFF" stroke-opacity=".28" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <rect x="163" y="318" width="30" height="9" rx="3" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
+      <rect x="158" y="320.5" width="40" height="4.5" rx="2.25" fill="#DC2626"/>
+      <circle cx="178" cy="322.7" r="3" fill="#F1F5F9"/>
+      <path d="M176 327L180 327L179 342L177 342Z" ${GLASS} stroke-width="1.1"/>
+    </g>
+
+    <g id="labels" fill="#64748B" font-size="9.5" font-weight="700">
+      <text x="374" y="50" text-anchor="end">Kondensor bola</text>
+      <text x="470" y="131" text-anchor="start">Termometer</text>
+      <text x="318" y="146" text-anchor="end">Stopper</text>
+      <text x="178" y="360" text-anchor="middle">Corong pisah · gliserol</text>
+      <text x="548" y="330" text-anchor="middle">Selang air (sirkulasi)</text>
+      <text x="400" y="528" text-anchor="middle">Labu leher tiga 250 mL</text>
+      <text x="400" y="542" text-anchor="middle">Hotplate &amp; magnetic stirrer</text>
+      <text x="670" y="528" text-anchor="middle">Ember &amp; pompa air</text>
+      <text x="104" y="528" text-anchor="middle">Tiang penyangga</text>
+    </g>
+  </svg>`;
+}
+
+function controlsHTML(){
+  const r=state.reactor,f=state.flags,st=state.stage;
+  if(state.busy){
+    return `<div class="busy-box"><div class="spinner"></div><p>${state.busyLabel||'Memproses…'}</p></div>`;
+  }
+  if(st===1||st===2){
+    const isEster=st===1;
+    if(r.reaction.active){
+      return `<div class="progress-wrap">
+        <div class="progress-head"><span>Reaksi berlangsung…</span><span id="progressText">${Math.round(r.reaction.progress)}%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:${r.reaction.progress}%"></div></div>
+      </div>
+      <button class="btn btn-ghost btn-block ${r.pump?'active':''}" data-action="toggle-pump">${r.pump?'Matikan Pompa Air Kondensor':'Nyalakan Pompa Air Kondensor'}</button>
+      <p class="hint">Jaga suhu tetap 60°C. Air dari ember bersirkulasi ke kondensor saat pompa menyala.</p>`;
+    }
+    const missing=isEster?(!f.methanolEster||!f.h2so4):(!f.methanolTrans||!f.koh);
+    const reacted=isEster?f.esterReacted:f.transReacted;
+    return `<div class="temp-row">
+        <span class="mini-label">Target suhu</span>
+        <div class="chip-row">
+          ${[40,60,80].map(t=>`<button class="chip ${r.targetTemp===t?'active':''}" data-action="set-temp" data-temp="${t}">${t}°C</button>`).join('')}
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost ${r.heating?'active':''}" data-action="toggle-heat">${r.heating?'Matikan Pemanas':'Nyalakan Pemanas'}</button>
+        <button class="btn btn-primary" data-action="react" ${missing?'disabled':''}>Aduk & Reaksikan</button>
+      </div>
+      <button class="btn btn-ghost btn-block ${r.pump?'active':''}" data-action="toggle-pump">${r.pump?'Matikan Pompa Air Kondensor':'Nyalakan Pompa Air Kondensor'}</button>
+      ${reacted&&!r.settled?`<button class="btn btn-dark" data-action="settle">Diamkan Campuran</button>`:''}
+      ${r.settled&&isEster&&!f.waterSeparated?`<button class="btn btn-dark" data-action="drain-water">Buang Lapisan Air</button>`:''}
+      ${isEster&&f.waterSeparated?`<button class="btn btn-primary btn-block" data-action="next">Lanjut ke Transesterifikasi →</button>`:''}
+      ${!isEster&&r.settled?`<button class="btn btn-primary btn-block" data-action="next">Lanjut ke Pemisahan →</button>`:''}
+      ${missing?`<p class="hint">Tambahkan reagen yang diperlukan dari rak. Metanol dan katalis harus masuk sebelum reaksi.</p>`:''}
+      ${!missing&&!reacted?`<p class="hint">Suhu reaksi harus 55–65°C. Set target 60°C, nyalakan pemanas dan pompa air kondensor, lalu mulai reaksi.</p>`:''}`;
+  }
+  if(st===3){
+    if(!f.glycerolSeparated){
+      return `<p class="hint" style="margin-top:0;margin-bottom:10px">Dua lapisan terbentuk: biodiesel di atas, gliserol di bawah. Buka kran perlahan untuk membuang gliserol.</p>
+        <button class="btn btn-primary btn-block btn-lg" data-action="drain-glycerol">Buka Kran Gliserol</button>`;
+    }
+    return `<p class="hint" style="margin-top:0;margin-bottom:10px">Gliserol sudah terpisah. Lapisan atas adalah biodiesel kasar.</p>
+      <button class="btn btn-primary btn-block btn-lg" data-action="next">Lanjut ke Pencucian →</button>`;
+  }
+  if(st===4){
+    if(f.washCount<2){
+      return `<div class="temp-row"><span class="mini-label">Pencucian</span><span class="badge info">${f.washCount}/2</span></div>
+        <p class="hint" style="margin-top:0;margin-bottom:10px">Aquades hangat mencuci sisa KOH, metanol, dan sabun. Lakukan dua kali.</p>
+        <button class="btn btn-primary btn-block btn-lg" data-action="wash">Cuci dengan Aquades (${f.washCount}/2)</button>`;
+    }
+    if(!f.dried){
+      return `<p class="hint" style="margin-top:0;margin-bottom:10px">Pencucian selesai. Keringkan biodiesel pada 110°C untuk menghilangkan air.</p>
+        <button class="btn btn-primary btn-block btn-lg" data-action="dry">Keringkan Biodiesel</button>`;
+    }
+    return `<p class="hint" style="margin-top:0;margin-bottom:10px">Biodiesel kering dan siap diuji. Selesaikan praktikum untuk melihat laporan.</p>
+      <button class="btn btn-primary btn-block btn-lg" data-action="finish">Selesaikan & Uji Kualitas →</button>`;
+  }
+  return '';
+}
+function resultHTML(){
+  if(!state.result){
+    return `<div class="card card-pad"><div class="busy-box"><div class="spinner"></div><p>Menghitung hasil…</p></div></div>`;
+  }
+  const r=state.result,st=state.student;
+  const first=esc(st.name.split(' ')[0]);
+  const rows=state.quiz.map((x,i)=>`<li class="${x.ok?'ok':'bad'}">
+      <span class="qr-n">${i+1}</span>
+      <div class="qr-body"><b>${esc(x.topic)}</b><small>${x.ok?'Benar':'Kurang tepat'} · ${x.points}/${QUIZ_POINTS} poin</small>${x.ok?'':`<em>Jawaban benar: ${esc(x.correctText)}</em>`}</div>
+      <span class="qr-mark">${x.ok?'✓':'✗'}</span>
+    </li>`).join('');
+  const msg=r.quizScore===r.quizMax
+    ?'Nilai kuismu sempurna, hebat sekali!'
+    :r.quizScore>=r.quizMax*0.6
+      ?'Nilai kuismu sudah bagus, pertahankan!'
+      :'Pelajari lagi bagian yang masih kurang tepat di bawah ini ya.';
+  const stars='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 5.9 6.5 1-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-1L12 2.5z"/></svg>';
+  return `<div class="card result-card">
+    <div class="trophy"><svg class="ico"><use href="#i-trophy"/></svg></div>
+    <div class="award-stars">${stars}${stars}${stars}</div>
+    <div class="cert-top">PENGHARGAAN HASIL PRAKTIKUM</div>
+    <h2>Selamat, ${first}!</h2>
+    <p class="result-sub">${esc(st.name)} • ${esc(st.rombel)} • NIS ${esc(st.nis)}</p>
+    <p class="result-sub">${esc(samples[state.sample].name)} • Jalur ${state.route==='acid'?'Esterifikasi + Transesterifikasi':'Transesterifikasi Basa'}</p>
+    <div class="congrats">Kamu berhasil menyelesaikan seluruh praktikum pembuatan biodiesel dari minyak jelantah. ${msg}</div>
+    <div class="quiz-sum">
+      <div class="quiz-sum-head">
+        <div><span class="mini-label">Nilai Kuis Pengetahuan</span><div class="big">${r.quizScore}<small> / ${r.quizMax}</small></div></div>
+        <span class="badge info">${r.quizCorrect} dari ${state.quiz.length} soal benar</span>
+      </div>
+      <ul class="qr-list">${rows}</ul>
+    </div>
+    <div class="result-grid">
+      <div class="result-item"><span>Rendemen</span><strong>${r.yieldPct}%</strong><small>dari 100 mL minyak</small></div>
+      <div class="result-item"><span>Densitas</span><strong>${r.density}</strong><small>g/cm³ · standar 0,86–0,90</small></div>
+      <div class="result-item"><span>Viskositas</span><strong>${r.viscosity}</strong><small>cSt · standar 3,5–5,0</small></div>
+      <div class="result-item"><span>Angka Asam</span><strong>${r.acidNumber}</strong><small>mg KOH/g · maks 0,5</small></div>
+      <div class="result-item"><span>Titik Nyala</span><strong>${r.flashPoint}°C</strong><small>min. 130°C</small></div>
+      <div class="result-item"><span>Skor Praktik</span><strong>${r.score}/100</strong><small>Grade ${r.grade}</small></div>
+    </div>
+    <div class="quality-badge">✓ LOLOS UJI MUTU — ${r.grade}</div>
+    <div class="result-actions">
+      <button class="btn btn-primary" data-action="download">Unduh Laporan</button>
+      <button class="btn btn-ghost" data-action="restart">Praktikum Ulang</button>
+    </div>
+    <p class="result-note">${r.note}</p>
+  </div>`;
+}
+function setThermo(){
+  const col=$('#thermoCol'); if(!col) return;
+  const t=clamp(state.reactor.temp,20,120);
+  const y=clamp(Math.round(296-(t-20)*(296-146)/100),146,296);
+  col.setAttribute('y',y);
+  col.setAttribute('height',330-y);
+}
+function updateReactorVisual(){
+  const svg=$('#reactorSvg'); if(!svg) return;
+  const top=$('#liquidTop'),bottom=$('#liquidBottom'),water=$('#liquidWater');
+  if(!top||!bottom||!water) return;
+  const r=state.reactor,f=state.flags;
+  const oilColor=state.sample?samples[state.sample].color:'#B45309';
+  const BASE=432; /* tepi bawah lapisan; di luar dasar labu dan dipotong clipPath */
+  const layer=(el,y,fill)=>{
+    el.setAttribute('y',y);
+    el.setAttribute('height',BASE-y);
+    if(fill) el.setAttribute('fill',fill);
+  };
+  const hide=el=>{el.setAttribute('y',BASE);el.setAttribute('height','0');};
+  hide(top);hide(bottom);hide(water);
+  if(state.stage>=2 && f.transReacted && r.settled && !f.glycerolSeparated){
+    layer(top,345,'#F59E0B');
+    layer(bottom,407,'#78350F');
+  }else if(state.stage===1 && f.esterReacted && r.settled && !f.waterSeparated){
+    layer(top,341,oilColor);
+    layer(water,411,'#38BDF8');
+  }else if(state.stage===4 && (f.washing || (f.washCount>0 && !f.dried))){
+    layer(top,347,'#F59E0B');
+    layer(water,411,'#38BDF8');
+  }else if(state.stage>=3 && f.glycerolSeparated){
+    layer(top,324,'#F59E0B');
+  }else{
+    layer(top,324,oilColor);
+  }
+  svg.classList.toggle('stirring',r.reaction.active);
+  svg.classList.toggle('heating',r.heating);
+  svg.classList.toggle('pumping',!!r.pump);
+  setThermo();
+  const hood=$('#hoodGroup');
+  if(hood) hood.setAttribute('opacity',state.safety.hood?'1':'.35');
+  const pp=$('#pumpPill');
+  if(pp){
+    pp.classList.toggle('pump-on',!!r.pump);
+    const pt=$('#pumpPillText');
+    if(pt) pt.textContent='POMPA '+(r.pump?'ON':'OFF');
+  }
+}
+function updateProgressUI(){
+  const fill=$('#progressFill');
+  if(fill){
+    const p=clamp(Math.round(state.reactor.reaction.progress),0,100);
+    fill.style.width=p+'%';
+    const txt=$('#progressText'); if(txt) txt.textContent=p+'%';
+  }
+}
+function updateTempUI(){
+  const pill=$('#tempPill');
+  if(pill) pill.textContent=`${Math.round(state.reactor.temp)}°C`;
+  const svg=$('#reactorSvg');
+  if(svg) svg.classList.toggle('heating',state.reactor.heating);
+  setThermo();
+}
+function renderGuide(){
+  const el=$('#guideBody'); if(!el) return;
+  const d=guideData[state.stage];
+  el.innerHTML=`<div class="guide-kicker">TAHAP ${state.stage} DARI 5</div>
+    <h2>${d.title}</h2>
+    <p>${d.body}</p>
+    <div class="sci-box"><strong>Penjelasan Ilmiah</strong><p>${d.sci}</p></div>
+    ${d.eq?`<div class="equation">${d.eq}</div>`:''}`;
+}
+function getTasks(){
+  const s=state.safety,f=state.flags,r=state.reactor;
+  if(state.stage===0){
+    return [
+      {text:'Kenakan seluruh 4 APD',done:apdList.every(a=>s[a.key])},
+      {text:'Nyalakan lemari asam',done:s.hood},
+      {text:'Pilih sampel berdasarkan kadar FFA',done:!!state.sample}
+    ];
+  }
+  if(state.stage===1){
+    return [
+      {text:'Tambahkan metanol',done:f.methanolEster},
+      {text:'Tambahkan H₂SO₄',done:f.h2so4},
+      {text:'Panaskan hingga 60°C',done:r.temp>=58},
+      {text:'Aduk dan reaksikan',done:f.esterReacted},
+      {text:'Diamkan campuran',done:r.settled},
+      {text:'Buang lapisan air',done:f.waterSeparated}
+    ];
+  }
+  if(state.stage===2){
+    return [
+      {text:'Tambahkan metanol',done:f.methanolTrans},
+      {text:'Larutkan dan tambahkan KOH',done:f.koh},
+      {text:'Panaskan hingga 60°C',done:r.temp>=58},
+      {text:'Aduk dan reaksikan',done:f.transReacted},
+      {text:'Diamkan hingga terbentuk dua lapisan',done:r.settled}
+    ];
+  }
+  if(state.stage===3){
+    return [{text:'Pisahkan gliserol dari biodiesel',done:f.glycerolSeparated}];
+  }
+  if(state.stage===4){
+    return [
+      {text:'Cuci dengan aquades (2×)',done:f.washCount>=2},
+      {text:'Keringkan biodiesel',done:f.dried}
+    ];
+  }
+  return [{text:'Selesaikan uji kualitas dan laporan',done:true}];
+}
+function renderTasks(){
+  const el=$('#taskList'); if(!el) return;
+  const tasks=getTasks();
+  const done=tasks.filter(t=>t.done).length;
+  el.innerHTML=tasks.map(t=>`<li class="${t.done?'done':''}">
+    <span class="task-check">${t.done?'✓':''}</span>
+    <span>${t.text}</span>
+  </li>`).join('');
+  const p=$('#taskProgress');
+  if(p) p.textContent=`${done}/${tasks.length}`;
+}
+function renderLog(){
+  const el=$('#logList'); if(!el) return;
+  if(!state.log.length){
+    el.innerHTML='<li class="log-item"><span class="log-time">—</span><span>Belum ada catatan.</span></li>';
+    return;
+  }
+  el.innerHTML=state.log.map(l=>`<li class="log-item ${l.type}">
+    <span class="log-time">${l.time}</span><span>${l.text}</span>
+  </li>`).join('');
+}
+
+/* ================= ACTIONS ================= */
+function handleAction(el){
+  const a=el.dataset.action;
+  if(a==='toggle-apd') toggleAPD(el.dataset.key);
+  else if(a==='toggle-hood') toggleHood();
+  else if(a==='select-sample') selectSample(el.dataset.sample);
+  else if(a==='start-process') startProcess();
+  else if(a==='rack-tab'){rackTab=el.dataset.tab;renderRack();}
+  else if(a==='set-temp') setTemp(Number(el.dataset.temp));
+  else if(a==='toggle-heat') toggleHeat();
+  else if(a==='toggle-pump') togglePump();
+  else if(a==='react') beginReaction();
+  else if(a==='settle') settleMixture();
+  else if(a==='drain-water') drainWater();
+  else if(a==='drain-glycerol') drainGlycerol();
+  else if(a==='next') gate(nextStage);
+  else if(a==='wash') washBiodiesel();
+  else if(a==='dry'){ if(state.route==='base') gate(dryBiodiesel); else dryBiodiesel(); }
+  else if(a==='finish') gate(finishLab);
+  else if(a==='download') downloadReport();
+  else if(a==='restart') location.reload();
+}
+function toggleAPD(key){
+  if(!state.started){toast('Masuk laboratorium terlebih dahulu.','warn');return;}
+  if(state.stage!==0){toast('Tahap K3 sudah selesai.','info');return;}
+  state.safety[key]=!state.safety[key];
+  log(`${state.safety[key]?'Mengenakan':'Melepas'} ${apdList.find(a=>a.key===key).label}.`,state.safety[key]?'ok':'info');
+  renderAll();
+}
+function toggleHood(){
+  if(!state.started){toast('Masuk laboratorium terlebih dahulu.','warn');return;}
+  if(state.stage!==0){toast('Tahap K3 sudah selesai.','info');return;}
+  state.safety.hood=!state.safety.hood;
+  log(state.safety.hood?'Lemari asam dinyalakan.':'Lemari asam dimatikan.',state.safety.hood?'ok':'warn');
+  renderAll();
+}
+function selectSample(id){
+  if(!state.started){toast('Masuk laboratorium terlebih dahulu.','warn');return;}
+  if(state.stage!==0) return;
+  state.sample=id;
+  const s=samples[id];
+  log(`Sampel ${s.id} dipilih: ${s.name} (FFA ${s.ffa.toFixed(1)}%).`,s.ffa>2?'warn':'ok');
+  renderAll();
+}
+function startProcess(){
+  if(!state.started){toast('Masuk laboratorium terlebih dahulu.','warn');return;}
+  if(!allSafety()||!state.sample){toast('Lengkapi APD, lemari asam, dan sampel.','warn');return;}
+  const route=samples[state.sample].ffa>=2.0?'acid':'base';
+  gate(()=>{
+    state.route=route;
+    state.reactor.oil=100;
+    log(`Proses dimulai. Jalur: ${state.route==='acid'?'esterifikasi asam + transesterifikasi':'transesterifikasi basa langsung'}.`,'ok');
+    setStage(state.route==='acid'?1:2);
+    toast(state.route==='acid'?'FFA tinggi — esterifikasi asam diperlukan.':'FFA rendah — langsung transesterifikasi basa.','info');
+  },route);
+}
+function setTemp(t){
+  state.reactor.targetTemp=t;
+  log(`Target suhu diatur ke ${t}°C.`,t===60?'ok':'warn');
+  if(t===80) toast('Di atas 65°C metanol mudah menguap. Gunakan 60°C.','warn');
+  renderBench();
+}
+function toggleHeat(){
+  const r=state.reactor;
+  r.heating=!r.heating;
+  log(r.heating?`Pemanas dinyalakan. Target ${r.targetTemp}°C.`:'Pemanas dimatikan.',r.heating?'info':'warn');
+  renderBench();
+  updateTempUI();
+}
+function togglePump(){
+  if(!state.started){toast('Masuk laboratorium terlebih dahulu.','warn');return;}
+  if(state.stage!==1&&state.stage!==2){toast('Pompa air kondensor dipakai saat tahap pemanasan/reaksi.','info');return;}
+  const r=state.reactor;
+  r.pump=!r.pump;
+  log(r.pump?'Pompa air menyala. Air naik dari ember, bersirkulasi ke kondensor, lalu kembali ke ember.':'Pompa air dimatikan. Sirkulasi air kondensor berhenti.',r.pump?'ok':'info');
+  renderBench();
+}
+function beginReaction(){
+  const r=state.reactor,st=state.stage;
+  if(r.reaction.active||state.busy) return;
+  if(st===1&&!allReagentsEster()){toast('Tambahkan metanol dan H₂SO₄ lebih dulu.','warn');return;}
+  if(st===2&&!allReagentsTrans()){toast('Tambahkan metanol dan KOH lebih dulu.','warn');return;}
+  if(!tempOk()){
+    penaltyOnce('temp'+st,5,'Suhu reaksi harus 55–65°C. Set target 60°C dan panaskan.');
+    return;
+  }
+  r.reaction.active=true;
+  r.reaction.progress=0;
+  r.settled=false;
+  if(!r.pump){
+    r.pump=true;
+    toast('Pompa air kondensor otomatis menyala — air naik dari ember ke kondensor.','info');
+    log('Pompa air kondensor dinyalakan otomatis untuk pendinginan reflux.','info');
+  }
+  log(st===1?'Esterifikasi asam dimulai. Aduk pada 60°C.':'Transesterifikasi basa dimulai. Aduk pada 60°C.','info');
+  renderBench();
+  clearInterval(reactionTimer);
+  reactionTimer=setInterval(()=>{
+    r.reaction.progress+=3.5;
+    updateProgressUI();
+    if(r.reaction.progress>=100){
+      clearInterval(reactionTimer);
+      completeReaction();
+    }
+  },180);
+}
+function completeReaction(){
+  const r=state.reactor;
+  r.reaction.active=false;
+  r.reaction.progress=100;
+  if(state.stage===1){
+    state.flags.esterReacted=true;
+    log('Esterifikasi selesai. Air harus dipisahkan sebelum tahap basa.','ok');
+  }else{
+    state.flags.transReacted=true;
+    log('Transesterifikasi selesai. Diamkan untuk memisahkan gliserol.','ok');
+  }
+  renderAll();
+}
+function settleMixture(){
+  const r=state.reactor;
+  if(state.stage===1&&!state.flags.esterReacted) return;
+  if(state.stage===2&&!state.flags.transReacted) return;
+  r.settled=true;
+  log(state.stage===1?'Campuran didiamkan. Lapisan air terpisah di bawah.':'Campuran didiamkan. Gliserol mengendap di lapisan bawah.','ok');
+  renderAll();
+}
+function drainWater(){
+  if(state.busy) return;
+  busy(800,'Membuang lapisan air…',()=>{
+    state.flags.waterSeparated=true;
+    state.reactor.settled=false;
+    log('Lapisan air dibuang. Minyak teresterifikasi siap ditransesterifikasi.','ok');
+  });
+}
+function drainGlycerol(){
+  if(state.busy) return;
+  busy(900,'Mengalirkan gliserol…',()=>{
+    state.flags.glycerolSeparated=true;
+    log('Gliserol dipisahkan. Biodiesel kasar berada di lapisan atas.','ok');
+  });
+}
+function nextStage(){
+  if(state.stage===1){
+    state.reactor.settled=false;
+    setStage(2);
+    log('Lanjut ke transesterifikasi basa.','info');
+  }else if(state.stage===2){
+    setStage(3);
+    log('Lanjut ke pemisahan gliserol.','info');
+  }else if(state.stage===3){
+    state.reactor.settled=false;
+    setStage(4);
+    log('Lanjut ke pencucian dan pengeringan.','info');
+  }
+}
+function washBiodiesel(){
+  if(state.busy||state.flags.washCount>=2) return;
+  state.flags.washing=true;
+  state.reactor.settled=true;
+  busy(1300,'Mencuci biodiesel…',()=>{
+    state.flags.washing=false;
+    state.flags.washCount++;
+    log(`Pencucian ke-${state.flags.washCount} selesai. Air cucian dipisahkan.`,'ok');
+  });
+}
+function dryBiodiesel(){
+  if(state.busy) return;
+  busy(1400,'Mengeringkan pada 110°C…',()=>{
+    state.flags.dried=true;
+    log('Biodiesel dikeringkan. Air dan sisa metanol diuapkan.','ok');
+  });
+}
+function busy(ms,label,fn){
+  if(state.busy) return;
+  state.busy=true;state.busyLabel=label;
+  renderBench();
+  setTimeout(()=>{
+    state.busy=false;state.busyLabel='';
+    fn();
+    renderAll();
+  },ms);
+}
+function useReagent(key){
+  if(!state.started){toast('Masuk laboratorium terlebih dahulu.','warn');return;}
+  if(state.busy||state.reactor.reaction.active){toast('Tunggu proses selesai.','warn');return;}
+  if(state.stage===0){toast('Selesaikan K3 dan pilih sampel terlebih dahulu.','warn');return;}
+  const f=state.flags,r=state.reactor;
+  if(state.stage===1){
+    if(key==='methanol'){
+      if(f.methanolEster){toast('Metanol sudah ditambahkan.','info');return;}
+      f.methanolEster=true;r.methanol=12;
+      log('12 mL metanol ditambahkan ke reaktor.','ok');
+    }else if(key==='h2so4'){
+      if(!f.methanolEster){penaltyOnce('h2so4-order',3,'H₂SO₄ ditambahkan sebelum metanol.');return;}
+      if(f.h2so4){toast('H₂SO₄ sudah ditambahkan.','info');return;}
+      f.h2so4=true;r.h2so4=1;
+      log('1% b/b H₂SO₄ ditambahkan sebagai katalis asam.','ok');
+    }else if(key==='koh'){
+      penaltyOnce('koh-wrong-stage',2,'KOH tidak dipakai pada esterifikasi asam.');
+      return;
+    }else{
+      toast('Reagen ini tidak diperlukan pada tahap esterifikasi.','info');return;
+    }
+    renderAll();
+    return;
+  }
+  if(state.stage===2){
+    if(key==='methanol'){
+      if(f.methanolTrans){toast('Metanol sudah ditambahkan.','info');return;}
+      f.methanolTrans=true;r.methanol=18;
+      log('18 mL metanol ditambahkan untuk transesterifikasi.','ok');
+    }else if(key==='koh'){
+      if(!f.methanolTrans){penaltyOnce('koh-order',5,'KOH harus dilarutkan dalam metanol lebih dulu.');return;}
+      if(f.koh){toast('KOH sudah ditambahkan.','info');return;}
+      f.koh=true;r.koh=0.5;
+      log('0,5 g KOH dilarutkan dalam metanol, lalu ditambahkan.','ok');
+    }else if(key==='h2so4'){
+      penaltyOnce('h2so4-wrong-stage',2,'H₂SO₄ tidak dipakai pada transesterifikasi basa.');
+      return;
+    }else{
+      toast('Reagen ini tidak diperlukan pada tahap transesterifikasi.','info');return;
+    }
+    renderAll();
+    return;
+  }
+  toast('Tahap ini tidak memerlukan penambahan reagen dari rak.','info');
+}
+function setStage(n){
+  state.stage=n;
+  renderAll();
+  const body=$('.guide .panel-body');
+  if(body) body.scrollTop=0;
+}
+
+/* ================= RESULT ================= */
+function calculateResults(){
+  const f=state.flags;
+  let yieldPct=state.route==='acid'?85:90;
+  if(f.washCount<2) yieldPct-=4;
+  if(!f.dried) yieldPct-=3;
+  yieldPct=clamp(Math.round(yieldPct+(state.score-100)*0.08),62,94);
+  const density=(0.875+(100-state.score)*0.0004).toFixed(3);
+  const viscosity=(4.2+(100-state.score)*0.008).toFixed(1);
+  const acidNumber=state.route==='acid'?'0,28':'0,36';
+  const flashPoint=165;
+  const score=clamp(Math.round(state.score),0,100);
+  const grade=score>=90?'A':score>=80?'B':score>=70?'C':'D';
+  const note=score>=90
+    ?'Semua tahap dijalankan sesuai prosedur. Hasil memenuhi standar mutu biodiesel skala laboratorium.'
+    :'Sebagian tahap perlu diperbaiki. Perhatikan suhu reaksi, urutan reagen, jumlah pencucian, dan pengeringan.';
+  const quizScore=state.quiz.reduce((a,x)=>a+x.points,0);
+  const quizMax=state.quiz.length*QUIZ_POINTS;
+  const quizCorrect=state.quiz.filter(x=>x.ok).length;
+  return {yieldPct,density,viscosity,acidNumber,flashPoint,score,grade,note,quizScore,quizMax,quizCorrect};
+}
+function finishLab(){
+  state.result=calculateResults();
+  log(`Praktikum selesai. Rendemen ${state.result.yieldPct}%, skor ${state.result.score}/100.`,'ok');
+  setStage(5);
+  toast('Biodiesel selesai diuji. Laporan siap diunduh.','ok');
+}
+function downloadReport(){
+  const r=state.result;
+  if(!r){toast('Hasil belum tersedia.','warn');return;}
+  const s=samples[state.sample];
+  const lines=[
+    'LAPORAN PRAKTIKUM LAB MAYA PIPAS',
+    'Pembuatan Biodiesel dari Minyak Jelantah',
+    '========================================',
+    `Nama          : ${state.student.name}`,
+    `NIS           : ${state.student.nis||'-'}`,
+    `Rombel        : ${state.student.rombel||'-'}`,
+    `Sampel        : ${s.id}. ${s.name} (FFA ${s.ffa.toFixed(1)}%)`,
+    `Jalur proses  : ${state.route==='acid'?'Esterifikasi asam + transesterifikasi basa':'Transesterifikasi basa langsung'}`,
+    '',
+    'HASIL',
+    `Rendemen      : ${r.yieldPct}%`,
+    `Densitas      : ${r.density} g/cm³`,
+    `Viskositas    : ${r.viscosity} cSt`,
+    `Angka asam    : ${r.acidNumber} mg KOH/g`,
+    `Titik nyala   : ${r.flashPoint}°C`,
+    `Skor akhir    : ${r.score}/100 (Grade ${r.grade})`,
+    '',
+    'NILAI KUIS PENGETAHUAN',
+    `Total         : ${r.quizScore}/${r.quizMax} (${r.quizCorrect} dari ${state.quiz.length} soal benar)`,
+    ...state.quiz.map((x,i)=>`  ${i+1}. ${x.topic}: ${x.ok?'benar':'kurang tepat'} (${x.points}/${QUIZ_POINTS})`),
+    '',
+    'CATATAN PENGAMATAN',
+    ...state.log.slice().reverse().map(l=>`[${l.time}] ${l.text}`),
+    '',
+    'Dihasilkan oleh Lab Maya PIPAS — simulasi pembelajaran.'
+  ];
+  const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='laporan-biodiesel-'+Date.now()+'.txt';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('Laporan diunduh.','ok');
+}
+
+/* ================= QUIZ ================= */
+const QUIZ_POINTS=20;
+/* options[0] selalu jawaban benar di data; urutan tampil diacak saat soal dibuka */
+const quizBank={
+  ffa:{topic:'Analisis FFA',
+    q:'Setiap sampel minyak jelantah diuji kadar FFA-nya (asam lemak bebas). Berapa kadar FFA yang membuat minyak perlu diesterifikasi asam lebih dulu sebelum transesterifikasi basa?',
+    options:['Sekitar 2% atau lebih','Hanya jika di atas 20%','Sekitar 0,1% atau lebih','Semua minyak wajib, berapa pun kadarnya'],
+    why:'FFA sekitar 2% atau lebih bereaksi dengan KOH membentuk sabun (penyabunan). Sabun menurunkan rendemen dan menyulitkan pemisahan gliserol, jadi FFA diturunkan dulu lewat esterifikasi asam. Sampel dengan FFA rendah boleh langsung ke transesterifikasi basa.'},
+  ester:{topic:'Esterifikasi Asam',
+    q:'Pada esterifikasi asam, apa peran H₂SO₄ dan apa yang terbentuk bersama metil ester?',
+    options:['Katalis yang mengubah FFA menjadi metil ester; air terbentuk sebagai hasil samping','Pelarut gliserol; sabun terbentuk sebagai hasil samping','Penetral KOH; gas CO₂ terbentuk sebagai hasil samping','Sumber panas reaksi; gliserol terbentuk sebagai hasil samping'],
+    why:'R-COOH + CH₃OH ⇌ R-COOCH₃ + H₂O. H₂SO₄ mempercepat reaksi, dan air yang terbentuk harus dibuang (lapisan air) sebelum masuk ke tahap basa.'},
+  trans:{topic:'Transesterifikasi Basa',
+    q:'Mengapa KOH dilarutkan dalam metanol lebih dulu, bukan langsung dituang ke minyak?',
+    options:['Agar terbentuk kalium metoksida, katalis aktif yang memutus ikatan trigliserida','Agar KOH tidak ikut bereaksi dengan minyak sama sekali','Agar suhu campuran turun sampai 25°C','Agar KOH berubah menjadi H₂SO₄'],
+    why:'KOH + CH₃OH → CH₃OK + H₂O. Metoksida inilah yang menyerang trigliserida menjadi metil ester dan gliserol. Reaksi dijaga sekitar 60°C, di bawah titik didih metanol (±65°C).'},
+  pisah:{topic:'Pemisahan Gliserol',
+    q:'Setelah didiamkan, campuran membentuk dua lapisan. Lapisan mana yang berisi gliserol, dan mengapa?',
+    options:['Lapisan bawah, karena gliserol (±1,26 g/cm³) lebih rapat daripada biodiesel (±0,88 g/cm³)','Lapisan atas, karena gliserol lebih ringan daripada biodiesel','Lapisan bawah, karena gliserol larut sempurna dalam metil ester','Lapisan atas, karena gliserol menguap saat dipanaskan'],
+    why:'Pemisahan terjadi karena perbedaan densitas. Gliserol mengendap di bawah dan dibuang lewat kran corong pisah, sedangkan biodiesel kasar tetap di lapisan atas.'},
+  cuci:{topic:'Pencucian',
+    q:'Untuk apa biodiesel kasar dicuci dengan aquades hangat dua kali?',
+    options:['Menghilangkan sisa KOH, metanol, dan sabun','Menambah kadar gliserol agar rendemen naik','Mengubah sisa FFA menjadi sabun','Menaikkan titik nyala dengan menambah air'],
+    why:'Sisa katalis, metanol, dan sabun menaikkan angka asam serta membuat biodiesel keruh. Aquades hangat melarutkan pengotor itu sehingga ikut terbuang bersama air cucian.'},
+  kering:{topic:'Pengeringan',
+    q:'Mengapa biodiesel dikeringkan pada sekitar 110°C setelah dicuci?',
+    options:['Menguapkan sisa air (dan metanol) agar biodiesel jernih dan stabil','Mengubah sisa gliserol menjadi metil ester','Menambah sabun supaya biodiesel lebih kental','Menurunkan angka asam dengan menambah KOH'],
+    why:'Air sisa pencucian membuat biodiesel keruh dan kurang stabil. Pada 110°C (di atas titik didih air) air dan sisa metanol menguap, sehingga biodiesel jernih.'}
+};
+/* 5 soal per praktikum. Jalur basa tidak punya tahap esterifikasi, jadi soal pengeringan ditanyakan sebagai gantinya. */
+function quizPlan(route){
+  return route==='acid'
+    ? ['ffa','ester','trans','pisah','cuci']
+    : ['ffa','trans','pisah','cuci','kering'];
+}
+let quizCtx=null;
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function gate(onDone,route){
+  if(quizCtx) return;
+  const plan=quizPlan(route||state.route);
+  const id=plan[state.quiz.length];
+  if(!id){onDone();return;}
+  quizCtx={id,item:quizBank[id],idx:state.quiz.length,total:plan.length,onDone,chosen:null,answered:false,order:shuffle([0,1,2,3])};
+  $('#quizOverlay').hidden=false;
+  renderQuiz();
+}
+function renderQuiz(){
+  const c=quizCtx,box=$('#quizBody');
+  if(!c||!box) return;
+  const L=['A','B','C','D'];
+  const dots=Array.from({length:c.total},(_,i)=>`<i class="${i<c.idx?'done':(i===c.idx?'now':'')}"></i>`).join('');
+  const opts=c.order.map((oi,k)=>{
+    let cls='quiz-opt';
+    if(c.answered){
+      if(oi===0) cls+=' correct';
+      else if(k===c.chosen) cls+=' wrong';
+    }else if(k===c.chosen) cls+=' selected';
+    return `<button type="button" class="${cls}" data-quiz-opt="${k}" ${c.answered?'disabled':''}><span class="key">${L[k]}</span><span>${c.item.options[oi]}</span></button>`;
+  }).join('');
+  let foot;
+  if(c.answered){
+    const ok=c.order[c.chosen]===0;
+    foot=`<div class="quiz-feedback ${ok?'ok':'bad'}"><strong>${ok?'Benar! +'+QUIZ_POINTS+' poin':'Kurang tepat. +0 poin'}</strong>${c.item.why}</div>
+      <button type="button" class="btn btn-primary btn-block btn-lg" data-quiz="next">Lanjutkan Praktik →</button>`;
+  }else{
+    foot=`<button type="button" class="btn btn-primary btn-block btn-lg" data-quiz="submit" ${c.chosen===null?'disabled':''}>Jawab</button>`;
+  }
+  box.innerHTML=`<div class="quiz-meta"><span class="quiz-badge">SOAL ${c.idx+1} DARI ${c.total}</span><span class="quiz-topic">${c.item.topic}</span></div>
+    <div class="quiz-dots">${dots}</div>
+    <h3 class="quiz-q" id="quizTitle">${c.item.q}</h3>
+    <div class="quiz-opts">${opts}</div>${foot}`;
+  const focusEl=c.answered?$('[data-quiz="next"]',box):null;
+  if(focusEl) focusEl.focus();
+}
+function submitQuiz(){
+  const c=quizCtx;
+  if(!c||c.answered||c.chosen===null) return;
+  c.answered=true;
+  const ok=c.order[c.chosen]===0;
+  state.quiz.push({
+    id:c.id,topic:c.item.topic,q:c.item.q,
+    chosenText:c.item.options[c.order[c.chosen]],correctText:c.item.options[0],
+    ok,points:ok?QUIZ_POINTS:0
+  });
+  log(`Soal ${c.idx+1} (${c.item.topic}): ${ok?'benar, +'+QUIZ_POINTS+' poin':'kurang tepat'}.`,ok?'ok':'warn');
+  renderQuiz();
+}
+function closeQuiz(){
+  const c=quizCtx;
+  if(!c||!c.answered) return;
+  quizCtx=null;
+  $('#quizOverlay').hidden=true;
+  c.onDone();
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click',e=>{
+  const qo=e.target.closest('[data-quiz-opt]');
+  if(qo){
+    if(quizCtx&&!quizCtx.answered){quizCtx.chosen=Number(qo.dataset.quizOpt);renderQuiz();}
+    return;
+  }
+  const qa=e.target.closest('[data-quiz]');
+  if(qa){
+    if(qa.dataset.quiz==='submit') submitQuiz();
+    else if(qa.dataset.quiz==='next') closeQuiz();
+    return;
+  }
+  const actionEl=e.target.closest('[data-action]');
+  if(actionEl){handleAction(actionEl);return;}
+  const reagent=e.target.closest('[data-reagent]');
+  if(reagent){useReagent(reagent.dataset.reagent);return;}
+  const info=e.target.closest('[data-info]');
+  if(info){
+    const item=rackItems.find(i=>i.key===info.dataset.info);
+    if(item) toast(`${item.name} — ${item.desc}`,'info');
+  }
+});
+document.addEventListener('dragstart',e=>{
+  const card=e.target.closest('[data-reagent]');
+  if(!card) return;
+  e.dataTransfer.setData('text/plain',card.dataset.reagent);
+  e.dataTransfer.effectAllowed='copy';
+  card.classList.add('dragging');
+});
+document.addEventListener('dragend',e=>{
+  const card=e.target.closest('[data-reagent]');
+  if(card) card.classList.remove('dragging');
+});
+document.addEventListener('dragover',e=>{
+  const dz=e.target.closest('#dropZone');
+  if(dz){e.preventDefault();e.dataTransfer.dropEffect='copy';dz.classList.add('drag-over');}
+});
+document.addEventListener('dragleave',e=>{
+  const dz=e.target.closest('#dropZone');
+  if(dz&&!dz.contains(e.relatedTarget)) dz.classList.remove('drag-over');
+});
+document.addEventListener('drop',e=>{
+  const dz=e.target.closest('#dropZone');
+  if(!dz) return;
+  e.preventDefault();dz.classList.remove('drag-over');
+  const key=e.dataTransfer.getData('text/plain');
+  if(key) useReagent(key);
+});
+
+/* ================= LOGIN ================= */
+const loginTouched={name:false,nis:false,rombel:false};
+let loginTried=false;
+function validName(v){
+  return v.length>=2 && v.length<=60 && /^[A-Za-z\u00C0-\u024F]+(?:[ '.\-]+[A-Za-z\u00C0-\u024F]+)*\.?$/.test(v);
+}
+function parseRombel(raw){
+  const v=raw.toUpperCase().replace(/\s+/g,' ').replace(/\s*-\s*/g,'-').trim();
+  const m=v.match(/^(PPLG|TJKT|DKV)(?:\s*(XII|XI|X)\s*-?\s*(\d{1,2}))?$/);
+  if(!m) return null;
+  if(!m[2]) return m[1];
+  const n=Number(m[3]);
+  if(n<1) return null;
+  return `${m[1]} ${m[2]}-${n}`;
+}
+function readLogin(){
+  const rombelRaw=$('#inpRombel').value;
+  return {
+    name:$('#inpName').value.replace(/\s+/g,' ').trim(),
+    nis:$('#inpNis').value.trim(),
+    rombelRaw,
+    rombel:parseRombel(rombelRaw)
+  };
+}
+function loginErrors(v){
+  const e={};
+  if(!v.name) e.name='Nama wajib diisi.';
+  else if(!validName(v.name)) e.name='Nama hanya boleh berisi huruf, tanpa angka atau simbol lain.';
+  if(!v.nis) e.nis='NIS wajib diisi.';
+  else if(!/^\d{8}$/.test(v.nis)) e.nis=`NIS harus tepat 8 angka (sekarang ${v.nis.length} angka).`;
+  if(!v.rombelRaw.trim()) e.rombel='Rombel wajib diisi.';
+  else if(!v.rombel) e.rombel='Isi rombel dengan jurusan PPLG, TJKT, atau DKV — angka kelas opsional. Contoh: PPLG X-2.';
+  return e;
+}
+function paintLogin(showAll){
+  const err=loginErrors(readLogin());
+  [['name','fldName','errName'],['nis','fldNis','errNis'],['rombel','fldRombel','errRombel']].forEach(([k,fld,out])=>{
+    const shown=showAll||loginTried||loginTouched[k];
+    $('#'+fld).classList.toggle('invalid',shown&&!!err[k]);
+    $('#'+fld).classList.toggle('valid',shown&&!err[k]);
+    $('#'+out).textContent=(shown&&err[k])?err[k]:'';
+  });
+  const jur=(readLogin().rombel||'').split(' ')[0];
+  $$('.rombel-chips .chip').forEach(c=>c.classList.toggle('active',c.dataset.rombel===jur));
+  return err;
+}
+function setupLogin(){
+  const form=$('#loginForm'),inpName=$('#inpName'),inpNis=$('#inpNis'),inpRombel=$('#inpRombel');
+  const filter=(el,fn)=>{const v=fn(el.value);if(v!==el.value) el.value=v;};
+  inpName.addEventListener('input',()=>{filter(inpName,v=>v.replace(/[^A-Za-z\u00C0-\u024F '.\-]/g,''));paintLogin(false);});
+  inpNis.addEventListener('input',()=>{filter(inpNis,v=>v.replace(/\D/g,'').slice(0,8));const nc=$('#nisCount');if(nc)nc.textContent=inpNis.value.length+'/8 angka';paintLogin(false);});
+  inpRombel.addEventListener('input',()=>{filter(inpRombel,v=>v.toUpperCase().replace(/[^A-Z0-9 \-]/g,''));paintLogin(false);});
+  [['name',inpName],['nis',inpNis],['rombel',inpRombel]].forEach(([k,el])=>{
+    el.addEventListener('blur',()=>{loginTouched[k]=true;paintLogin(false);});
+  });
+  $$('.rombel-chips .chip').forEach(c=>c.addEventListener('click',()=>{
+    inpRombel.value=c.dataset.rombel;
+    loginTouched.rombel=true;
+    paintLogin(false);
+    inpRombel.focus();
+    inpRombel.setSelectionRange(inpRombel.value.length,inpRombel.value.length);
+  }));
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const err=paintLogin(true);
+    const bad=['name','nis','rombel'].find(k=>err[k]);
+    if(bad){
+      loginTried=true;
+      form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');
+      toast('Data belum benar — periksa kolom bertanda merah.','warn');
+      ({name:inpName,nis:inpNis,rombel:inpRombel})[bad].focus();
+      return;
+    }
+    const v=readLogin();
+    state.student={name:v.name,nis:v.nis,rombel:v.rombel};
+    state.started=true;
+    $('#loginOverlay').hidden=true;
+    log(`Sesi dimulai untuk ${v.name} (${v.rombel}). Lengkapi APD dan pilih sampel.`,'ok');
+    renderAll();
+  });
+  setTimeout(()=>inpName.focus(),50);
+}
+
+/* ================= INIT ================= */
+function init(){
+  renderAll();
+  setupLogin();
+
+  setInterval(()=>{
+    if(!state.started) return;
+    sessionSeconds++;
+    const el=$('#timeChip');
+    if(el) el.textContent=fmtTime(sessionSeconds);
+  },1000);
+
+  setInterval(()=>{
+    if(!state.started) return;
+    const r=state.reactor;
+    if(r.heating&&!r.reaction.active&&!state.busy){
+      if(r.temp<r.targetTemp) r.temp=Math.min(r.targetTemp,r.temp+1.4);
+      else if(r.temp>r.targetTemp) r.temp=Math.max(r.targetTemp,r.temp-0.8);
+      updateTempUI();
+      const tag='temp60_'+state.stage;
+      if(r.temp>=60&&!state.flags[tag]){
+        state.flags[tag]=true;
+        log('Suhu mencapai 60°C. Reaksi siap dijalankan.','ok');
+      }
+    }
+  },400);
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
