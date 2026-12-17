@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portofolio Muhammad Yagsya Khoirul Sapa'at — pelajar dan aspiring web developer.">
+  <title>Portofolio | Muhammad Yagsya</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bagian-atas">
+    <nav class="navbar container" aria-label="Navigasi utama">
+      <a class="brand" href="index.html" aria-current="page">
+        <span>PortoFolio<span class="accent">Aalitan</span></span>
+      </a>
+
+      <input class="nav-toggle" type="checkbox" id="nav-toggle" aria-label="Buka menu navigasi">
+      <label class="nav-toggle-label" for="nav-toggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <div class="nav-nama">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="certificates.html">Certificates</a>
+        <a href="projects.html">Project</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+<main>
+  <section class="hero container section-anchor" id="home">
+      <div class="hero-copy">
+        <p class="pembuka">Pelajar SMK Wikrama Bogor | Aspiring Web Developer</p>
+        <h1>
+          Halo, saya Muhammad
+          <br>
+          <span class="accent">Yagsya Khoirul Sapa'at.</span>
+        </h1>
+        <p class="deskripsi1">Saya adalah pelajar yang ingin mendalami dunia coding dan pengembangan web modern.</p>
+        <p class="deskripsi2">Saat ini saya sedang belajar tentang pengembangan web dan mencoba untuk meningkatkan keterampilan saya.</p>
+
+        <div class="pilihan-tombol">
+          <a class="button button-primary" href="projects.html#projects">Lihat Project</a>
+          <a class="button button-muted" href="certificates.html#certificates">Certificates</a>
+          <a class="button button-muted" href="about.html#about">Tentang Saya</a>
+        </div>
+      </div>
+
+      <div class="foto-profil">
+        <img class="foto" src="assets/foto-profil.jpeg" alt="Foto Muhammad Yagsya">
+      </div>
+    </section>
+
+<a class="welcome-trigger" href="#welcome-popup" aria-haspopup="dialog">
+    Kenalan
+  </a>
+
+  <div class="welcome-popup" id="welcome-popup" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-popup-card">
+      <a class="welcome-popup-close" href="#home" aria-label="Tutup pop-up">×</a>
+      <p class="section-kicker">PORTOFOLIO YAGSYA</p>
+      <h2 id="welcome-title">Halo, selamat datang!</h2>
+      <p>Terima kasih sudah mampir. Lihat project yang pernah saya buat atau hubungi saya untuk berkenalan dan berkolaborasi.</p>
+      <div class="welcome-popup-actions">
+        <a class="button button-primary" href="projects.html#projects">Lihat Project</a>
+        <a class="button button-muted" href="contact.html#contact">Hubungi Saya</a>
+      </div>
+    </div>
+</main>
+</body>
+</html>
+
